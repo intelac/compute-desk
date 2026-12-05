@@ -1,17 +1,93 @@
 [
-  {"seconds": 5, "html": "<h1>Compute Desk</h1><p>GPU compute that Wall Street can order directly</p>", "sub": "Wall Street can't order GPU compute. Yet."},
-  {"seconds": 5, "image": "run/video/src/monitor.png", "chip": "THE PROBLEM", "sub": "Funds trade through FIX. GPU capacity is still bought on web consoles."},
-  {"seconds": 5, "html": "<div class='flow'><div class='box'><b>Fund</b><span>its own trading system</span></div><div class='arrow'>→ FIX →</div><div class='box hi'><b>Compute Desk</b><span>checks every GPU forward</span></div><div class='arrow'>→</div><div class='box'><b>GPU venue</b><span>fills it</span></div></div><p style='margin-top:50px'>GPU-H100-TYO-2027Q1 · buy 8,000 GPU-hours @ $2.15</p>", "chip": "THE SOLUTION", "sub": "Compute Desk: GPU-hour forwards, checked and routed over FIX"},
-  {"seconds": 5, "image": "evidence/2026-12-05T05-14-55-317Z.png", "chip": "TANTALUM", "sub": "Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent."},
-  {"seconds": 7, "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue · never writes code · event-driven</span></div><div class='arrow' style='margin:14px'>↓ task(...) ↓</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command → an append-only journal you can replay</p>", "chip": "THE FACTORY", "sub": "One router agent hands each SDLC stage to a subagent"},
-  {"seconds": 3.5, "image": "evidence/sub-t8-0-end.png", "chip": "1 SPEC · subagent", "sub": "Spec and design: written by subagents from the issue"},
-  {"seconds": 3.5, "images": ["evidence/sub-t217-0-top.png", "evidence/sub-t521-0-end.png"], "chip": "3 CODE · 4 QA", "sub": "Code, then QA against human-written FIX tests: 4/12 → 10/10"},
-  {"seconds": 6, "image": "evidence/2026-12-05T05-56-53-734Z.png", "chip": "5 REVIEW", "sub": "The reviewer agent caught a real FIX injection. Fixed and re-tested."},
-  {"seconds": 3, "html": "<div class='code'># Maintenance: list B300 and the Osaka region,\n#              retire MI300X for new quarters\n- New GPU model B300 is tradable.\n- New delivery region OSA (Osaka) is deliverable.\n- MI300X no longer listed after 2027Q2.\nAll existing conformance checks must stay green.</div>", "chip": "8 REQUIREMENT CHANGE", "sub": "Then the requirements changed: add B300 and Osaka, delist MI300X"},
-  {"seconds": 5, "image": "evidence/sub-t800-0-end.png", "chip": "8 MAINTAIN · subagent", "sub": "Impact, plan, code, 22/22 unit tests, regression, review, release: under 10 minutes"},
-  {"seconds": 4, "image": "evidence/2026-12-05T06-40-04-287Z.png", "chip": "PARALLEL", "sub": "Two more features at once, each subagent in its own git worktree"},
-  {"seconds": 4, "image": "run/factory-report.png", "chip": "FACTORY REPORT", "sub": "Read from the journal: 22 subagent runs, 658 model calls, 7 human messages"},
-  {"seconds": 24, "image": "run/video/src/monitor.png", "chip": "THE PRODUCT", "sub": "A fund places orders. Good contracts fill. Bad ones are refused, with the reason."},
-  {"seconds": 5, "html": "<div class='code'>docs/deployments.md   (written by the deploy agent)\n2026-12-05T06:06:36Z | 4e427d9 | 1 desk plugin | 11/12 conformance\n2026-12-05T06:19:26Z | a7c94ee | 1 desk plugin | 11/12 conformance</div>", "chip": "READY TO SHIP", "sub": "Deployed, smoke-tested and health-checked by the factory"},
-  {"seconds": 5, "html": "<h1>Compute Desk</h1><p>built by Tantalum · replayable · runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>", "sub": "Compute Desk · github.com/intelac/compute-desk"}
+ {
+  "seconds": 5,
+  "html": "<h1>Compute Desk</h1><p>GPU compute that Wall Street can order directly</p>",
+  "sub": "CME and ICE have announced GPU compute futures. Wall Street wants to trade compute."
+ },
+ {
+  "seconds": 5,
+  "image": "run/video/src/monitor.png",
+  "chip": "THE PROBLEM",
+  "sub": "But funds trade through FIX, and most GPU capacity is still bought on web consoles."
+ },
+ {
+  "seconds": 5,
+  "html": "<div class='flow'><div class='box'><b>Fund · AI company</b><span>its own trading system<br>nothing to install</span></div><div class='arrow'>→ FIX →</div><div class='box hi'><b>Compute Desk</b><span>run by the broker<br>GPU contract rules<br>pre-trade risk</span></div><div class='arrow'>→</div><div class='box'><b>CME / ICE compute futures</b><span>or a GPU rental marketplace<br>matches and fills</span></div></div><p style='margin-top:46px'>Exchanges match. Checking the order first is the broker's job. We don't match, clear or settle.</p>",
+  "chip": "THE SOLUTION",
+  "sub": "Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow"
+ },
+ {
+  "seconds": 5,
+  "image": "evidence/2026-12-05T05-14-55-317Z.png",
+  "chip": "TANTALUM",
+  "sub": "Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent."
+ },
+ {
+  "seconds": 7,
+  "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue · never writes code · event-driven</span></div><div class='arrow' style='margin:14px'>↓ task(...) ↓</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command → an append-only journal you can replay</p>",
+  "chip": "THE FACTORY",
+  "sub": "One router agent hands each SDLC stage to a subagent"
+ },
+ {
+  "seconds": 3.5,
+  "image": "evidence/sub-t8-0-end.png",
+  "chip": "1 SPEC · subagent",
+  "sub": "Spec and design: written by subagents from the issue"
+ },
+ {
+  "seconds": 3.5,
+  "images": [
+   "evidence/sub-t217-0-top.png",
+   "evidence/sub-t521-0-end.png"
+  ],
+  "chip": "3 CODE · 4 QA",
+  "sub": "Code, then QA against human-written FIX tests: 4/12 → 10/10"
+ },
+ {
+  "seconds": 6,
+  "image": "evidence/2026-12-05T05-56-53-734Z.png",
+  "chip": "5 REVIEW",
+  "sub": "The reviewer agent caught a real FIX injection. Fixed and re-tested."
+ },
+ {
+  "seconds": 3,
+  "html": "<div class='code'># Maintenance: list B300 and the Osaka region,\n#              retire MI300X for new quarters\n- New GPU model B300 is tradable.\n- New delivery region OSA (Osaka) is deliverable.\n- MI300X no longer listed after 2027Q2.\nAll existing conformance checks must stay green.</div>",
+  "chip": "8 REQUIREMENT CHANGE",
+  "sub": "Then the requirements changed: add B300 and Osaka, delist MI300X"
+ },
+ {
+  "seconds": 5,
+  "image": "evidence/sub-t800-0-end.png",
+  "chip": "8 MAINTAIN · subagent",
+  "sub": "Impact, plan, code, 22/22 unit tests, regression, review, release: under 10 minutes"
+ },
+ {
+  "seconds": 4,
+  "image": "evidence/2026-12-05T06-40-04-287Z.png",
+  "chip": "PARALLEL",
+  "sub": "Two more features at once, each subagent in its own git worktree"
+ },
+ {
+  "seconds": 4,
+  "image": "run/factory-report.png",
+  "chip": "FACTORY REPORT",
+  "sub": "Read from the journal: 22 subagent runs, 658 model calls, 7 human messages"
+ },
+ {
+  "seconds": 24,
+  "image": "run/video/src/monitor.png",
+  "chip": "THE PRODUCT",
+  "sub": "A fund places orders. Good contracts fill at the (simulated) venue. Bad ones are refused, with the reason."
+ },
+ {
+  "seconds": 5,
+  "html": "<div class='code'>docs/deployments.md   (written by the deploy agent)\n2026-12-05T06:06:36Z | 4e427d9 | 1 desk plugin | 11/12 conformance\n2026-12-05T06:19:26Z | a7c94ee | 1 desk plugin | 11/12 conformance</div>",
+  "chip": "READY TO SHIP",
+  "sub": "Deployed, smoke-tested and health-checked by the factory"
+ },
+ {
+  "seconds": 5,
+  "html": "<h1>Compute Desk</h1><p>built by Tantalum · replayable · runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>",
+  "sub": "Compute Desk · github.com/intelac/compute-desk"
+ }
 ]

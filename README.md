@@ -46,7 +46,7 @@ The factory is not a wrapper around someone else's coding agent. [Tantalum](http
 
 | | What it means | Shown today |
 |---|---|---|
-| **Superagent and subagents** | A router agent fans work out to subagents and joins their results; each subagent has its own session you can open. | 35 subagent runs under one router; two features specced, coded and reviewed at the same time in separate git worktrees |
+| **Superagent and subagents** | A router agent fans work out to subagents and joins their results; each subagent has its own session you can open. | 35 subagent runs under one router; two features specced, coded and reviewed at the same time in separate git worktrees. On a teammate's laptop, the same factory ran four specialist subagents in parallel for design and four for build, and took a new requirement mid-build without stopping any of them |
 | **Event-driven core** | Nothing polls. A user message, a task result or an outside message is an event that starts an agent turn; a finished subagent is an event that wakes the router. | The router idles while subagents work and resumes the moment a result lands |
 | **Journal: auditable, replayable** | Every model call, tool call, command and approval is a line in an append-only journal. Any turn can be replayed against the record. | 2,768 journal records today (by 17:21), read straight from the journal for the factory report |
 | **Trajectory view** | Every turn of every session laid out as a timeline: model calls, tool calls, timings, tokens. | The router's Trajectory tab and each subagent's session page |
@@ -98,14 +98,14 @@ For two independent features (issue #2, notional limit, and issue #4, trading de
 |---|---|---|
 | Feature A | #2 per-order notional limit (250,000 USD) | live FIX QA **12/12**, reviewer APPROVE, merged e892cfb |
 | Feature B | #4 trading desk page on :8282 | headed Playwright QA **5/5** on screen (2 fills, 3 rejections with the right reasons); merged 746ba1c, released 64662f4 with **12/12** FIX checks |
-| Requirement from a user | #6 FIX message stream on :8282 | see below |
+| Requirement from a user | #6 FIX message stream on :8282 | live at 18:09 (9fd9dc9), 12/12 FIX checks, one tracked follow-up (#7) |
 
 ### Requirement changes
 
 Two changes went through the factory today, the way they would in a real desk:
 
 1. **The exchange changes a rule** (issue #3, stage 8): list B300 and Osaka, delist MI300X after 2027Q2. From the issue to release: about 9.5 minutes in the journal (15:10:53 to 15:20:16 JST), reviewer APPROVE, all checks still green.
-2. **A user asks for something** (issue #6): at 16:51 JST, looking at the trading desk, our teammate asked *"I can't see the details of each order"* and then narrowed it to *"I just want to see every FIX event, message by message"*. That became issue #6: a FIX message stream on the desk page, newest first, one row per message in or out, click a row for every tag=value, plus role labels (*Client (simulated fund FUNDX)* on the ticket, *Broker desk view* over the blotter and the stream). The router handed it to a coder subagent at 16:56; code was committed at 17:03 and passed headed QA at 17:06 (5/5 tickets, 2/2 message inspections, 12/12 FIX checks). The reviewer asked for two fixes at 17:13, and the person added two layout notes; the fix round is running at the time of writing.
+2. **A user asks for something** (issue #6): at 16:51 JST, looking at the trading desk, our teammate asked *"I can't see the details of each order"* and then narrowed it to *"I just want to see every FIX event, message by message"*. That became issue #6: a FIX message stream on the desk page, newest first, one row per message in or out, click a row for every tag=value, plus role labels (*Client (simulated fund FUNDX)* on the ticket, *Broker desk view* over the blotter and the stream). The router handed it to a coder subagent at 16:56. Code was committed at 17:03 and passed headed QA at 17:06 (5/5 tickets, 2/2 message inspections, 12/12 FIX checks). The reviewer asked for two fixes at 17:13 and the person added two layout notes; after the fix round QA passed again at 17:36, and the reviewer flagged one remaining edge case (a lost row selection when two identical messages repeat). At 18:07 the person at the merge gate shipped it with that case tracked in [`docs/issues/07-inspector-selection-followup.md`](docs/issues/07-inspector-selection-followup.md). Live at 18:09 (9fd9dc9), 12/12 FIX checks: **78 minutes from the request to production, 25 of them waiting for that human decision.**
 
 ### Shipping with known issues
 

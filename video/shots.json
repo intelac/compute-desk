@@ -1,6 +1,6 @@
 [
  {
-  "seconds": 5,
+  "seconds": 4,
   "html": "<h1>Compute Desk</h1><p>GPU compute that Wall Street can order directly</p>",
   "sub": "CME and ICE have announced GPU compute futures. Wall Street wants to trade compute."
  },
@@ -17,25 +17,19 @@
   "sub": "Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow"
  },
  {
-  "seconds": 5,
+  "seconds": 3,
   "image": "evidence/2026-12-05T05-14-55-317Z.png",
   "chip": "TANTALUM",
   "sub": "Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent."
  },
  {
-  "seconds": 6,
+  "seconds": 4,
   "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue \u00b7 never writes code \u00b7 event-driven</span></div><div class='arrow' style='margin:14px'>\u2193 task(...) \u2193</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command \u2192 an append-only journal you can replay</p>",
   "chip": "THE FACTORY",
   "sub": "One router agent hands each SDLC stage to a subagent"
  },
  {
-  "seconds": 3.5,
-  "image": "evidence/sub-t8-0-end.png",
-  "chip": "1 SPEC \u00b7 subagent",
-  "sub": "Spec and design: written by subagents from the issue"
- },
- {
-  "seconds": 3.5,
+  "seconds": 3,
   "images": [
    "evidence/sub-t217-0-top.png",
    "evidence/sub-t521-0-end.png"
@@ -44,7 +38,7 @@
   "sub": "Code, then QA against human-written FIX tests: 4/12 \u2192 10/10"
  },
  {
-  "seconds": 5,
+  "seconds": 4,
   "image": "evidence/2026-12-05T05-56-53-734Z.png",
   "chip": "5 REVIEW",
   "sub": "The reviewer agent caught a real FIX injection. Fixed and re-tested."
@@ -56,61 +50,97 @@
   "sub": "Then the requirements changed: add B300 and Osaka, delist MI300X"
  },
  {
-  "seconds": 4,
+  "seconds": 3,
   "image": "evidence/sub-t800-0-end.png",
   "chip": "8 MAINTAIN \u00b7 subagent",
-  "sub": "Impact, plan, code, 22/22 unit tests, regression, review, release: under 10 minutes"
+  "sub": "Impact, plan, code, regression, review, release: under 10 minutes"
+ },
+ {
+  "seconds": 3.5,
+  "image": "run/video/team/c-spec-doc.png",
+  "chip": "TEAMMATE'S LAPTOP \u00b7 1 SPEC",
+  "sub": "Same factory on my teammate's laptop: a spec subagent writes versioned requirements"
+ },
+ {
+  "seconds": 5,
+  "image": "run/video/team/c-design4.png",
+  "chip": "2 DESIGN \u00b7 4 SUBAGENTS IN PARALLEL",
+  "sub": "Four specialist subagents design at once: FIX and venue, risk, platform, QA"
  },
  {
   "seconds": 4,
-  "image": "evidence/2026-12-05T06-40-04-287Z.png",
-  "chip": "PARALLEL",
-  "sub": "Two more features at once, each subagent in its own git worktree"
+  "image": "run/video/team/c-reviewer-traj.png",
+  "chip": "INDEPENDENT REVIEWER \u00b7 TRAJECTORY",
+  "sub": "An independent reviewer agent checks all six design docs. Every turn is on the timeline."
  },
  {
   "seconds": 3,
-  "html": "<div class='code'>16:51  teammate, looking at the desk:\n       \"I just want to see every FIX event, message by message\"\n16:56  router hands issue #6 to a coder subagent\n17:03  code committed \u00b7 17:06 headed QA passed\n17:13  reviewer: 2 fixes, plus 2 layout notes from the person</div>",
-  "chip": "REQUIREMENT FROM A USER",
-  "sub": "A real user asked for a change at 16:51. Coded and tested by 17:06."
+  "image": "run/video/team/c-stage-status.png",
+  "chip": "ROUTER \u00b7 STAGE GATE",
+  "sub": "The router holds code until a person approves the business rules"
  },
  {
-  "seconds": 4,
+  "seconds": 5,
+  "image": "run/video/team/c-req.png",
+  "chip": "3 CODE \u00b7 4 SUBAGENTS + NEW REQUIREMENT",
+  "sub": "Four agents build in parallel. A new requirement arrives mid-build."
+ },
+ {
+  "seconds": 3,
+  "image": "run/video/team/c-queued.png",
+  "chip": "SUPERAGENT",
+  "sub": "The router queues it alongside. None of the four running tasks stops."
+ },
+ {
+  "seconds": 2.5,
+  "image": "run/video/team/overview-working4.png",
+  "chip": "OVERVIEW",
+  "sub": "One overview: who is working, who is idle, what is done"
+ },
+ {
+  "seconds": 3,
+  "html": "<div class='code'>16:51  teammate, looking at the desk:\n       \"I just want to see every FIX event, message by message\"\n16:56  router hands issue #6 to a coder subagent\n17:06  headed QA passed \u00b7 17:13 review: fix round\n17:41  QA passed again; review flags one edge case\n18:07  person at the merge gate: ship, edge case tracked in #7\n18:09  live on the desk, 12/12 FIX checks</div>",
+  "chip": "REQUIREMENT FROM A USER",
+  "sub": "A real user asked for a change at 16:51. Live at 18:09, every step journaled."
+ },
+ {
+  "seconds": 3,
   "image": "run/factory-report.png",
   "chip": "FACTORY REPORT",
   "sub": "Read from the journal: 35 subagent runs, 1,139 model calls, 15 human messages"
  },
  {
-  "seconds": 6,
+  "seconds": 4,
   "image": "run/video/desk/004.png",
   "chip": "THE PRODUCT \u00b7 broker desk on :8282",
   "sub": "A fund sends orders over FIX. Good ones fill. One over the $250,000 limit is refused."
  },
  {
-  "seconds": 5,
+  "seconds": 3,
   "image": "run/video/desk/010.png",
   "chip": "THE PRODUCT",
   "sub": "B300 in Osaka trades now: the rule change the factory shipped this afternoon"
  },
  {
-  "seconds": 6,
-  "image": "run/video/desk/028.png",
-  "chip": "THE PRODUCT",
+  "seconds": 4,
+  "image": "run/video/desk6/rel-top-3.png",
+  "chip": "CLIENT \u00b7 BROKER DESK VIEW",
   "sub": "Bad contracts never reach the exchange. The desk tells the fund exactly why."
  },
  {
-  "seconds": 7,
-  "image": "run/video/desk6/qa-detail.png",
+  "seconds": 6,
+  "image": "run/video/desk6/rel-detail.png",
   "chip": "BROKER DESK VIEW \u00b7 FIX message stream",
   "sub": "Every FIX message in and out, newest first. Click one to see every tag."
  },
  {
-  "seconds": 5,
+  "seconds": 3,
   "html": "<div class='code'>docs/deployments.md   (written by the deploy agent)\n2026-12-05T06:06:36Z | 4e427d9 | 1 desk plugin | 11/12 conformance\n2026-12-05T06:19:26Z | a7c94ee | 1 desk plugin | 11/12 conformance\n2026-12-05T07:54:31Z | 746ba1c | 2 desk plugins | 12/12 conformance</div>",
   "chip": "READY TO SHIP",
   "sub": "Deployed, smoke-tested and health-checked by the factory"
  },
  {
-  "seconds": 5,
+  "seconds": 4,
   "html": "<h1>Compute Desk</h1><p>built by Tantalum \u00b7 replayable \u00b7 runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>",
   "sub": "Compute Desk \u00b7 github.com/intelac/compute-desk"
  }

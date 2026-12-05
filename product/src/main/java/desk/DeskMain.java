@@ -22,7 +22,7 @@ public final class DeskMain {
 
     /** The desk's plugins. Each feature the factory builds is added here. */
     static List<Plugin> plugins() {
-        return List.of();
+        return List.of(new ContractGatePlugin());
     }
 
     public static void main(String[] args) throws Exception {

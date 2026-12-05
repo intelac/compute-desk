@@ -1,0 +1,54 @@
+# Compute Desk, local demo. Ports chosen not to collide with a NEXUM already
+# running on 8081/9880/18090 or a probe on 18099.
+#
+#   FUNDX (client) --FIX--> 9980  [compute desk]  --FIX--> 9981  GPU venue (market)
+#
+# In the demo both FUNDX and the venue are played by fixprobe (MCP 18199).
+orders:
+  journal: run/journal
+  sync: true
+
+security:
+  allowFrom:
+    - 127.0.0.1
+
+web:
+  port: 8181
+
+monitor:
+  enabled: true
+
+sessions:
+  - id: DESK->FUNDX
+    version: FIX.4.4
+    role: acceptor
+    port: 9980
+    logPath: run/logs
+    persistent: false
+
+  - id: DESK->GPUX
+    version: FIX.4.4
+    role: initiator
+    host: 127.0.0.1
+    port: 9981
+    logPath: run/logs
+    persistent: false
+
+clients:
+  - id: FUND_X
+    fingerprint:
+      115: FUNDX
+
+routes:
+  - destination: DESK->GPUX
+    fingerprint: any
+
+mcp:
+  port: 18190
+  bind: 127.0.0.1
+  session: DESK->FUNDX
+  destination: DESK->GPUX
+  identity:
+    115: FUNDX
+  maxCalls: 500
+  validMinutes: 480

@@ -7,6 +7,10 @@ class ProbeError(Exception):
     pass
 
 
+class ToolFailure(ProbeError):
+    """The endpoint explicitly refused the call (e.g. HarnessRig.on: logged off)."""
+
+
 def call(name, arguments):
     # Direct HTTP: never follow redirects, consult proxy env vars, or retry a POST.
     conn = http.client.HTTPConnection('127.0.0.1', 18199, timeout=3)
@@ -22,8 +26,10 @@ def call(name, arguments):
         result = payload.get('result')
         if 'error' in payload or not isinstance(result, dict):
             raise ProbeError(f'fixprobe RPC error: {payload.get("error")}')
+        if result.get('isError') is True:
+            raise ToolFailure(result.get('content', [{}])[0].get('text', 'Tool failed.'))
         if result.get('isError') is not False:
-            raise ProbeError(result.get('content', [{}])[0].get('text', 'Missing tool outcome.'))
+            raise ProbeError('Missing tool outcome.')
         if not isinstance(result.get('structuredContent', {}), dict):
             raise ProbeError('Invalid structuredContent.')
         return result
@@ -42,7 +48,8 @@ def traffic(request, side):
         raise ProbeError(f'missing {side} traffic')
     rows = data['messages']
     if any(not isinstance(r, dict) or not isinstance(r.get('at'), int)
-           or not isinstance(r.get('raw'), str) or r.get('direction') not in ('out', 'in')
+           or not isinstance(r.get('raw'), str) or not r['raw'].endswith('\x01')
+           or r.get('direction') not in ('out', 'in')
            for r in rows):
         raise ProbeError(f'invalid {side} traffic')
     return rows

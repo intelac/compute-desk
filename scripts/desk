@@ -22,39 +22,72 @@ born() { LC_ALL=C ps -p "$1" -o lstart= 2>/dev/null; }
 # before signalling; never kill by port or a substring match on a jar name.
 remember() {
   local birth
-  birth="$(born "$2")" || fail "$1 exited; see $RUN/$1.out"
-  printf '%s\n%s\n' "$birth" "$3" > "$RUN/$1.owner"
+  # If ps fails just after launch, keep at least the PID for diagnosis.
   echo "$2" > "$RUN/$1.pid"
+  birth="$(born "$2")" && [ -n "$birth" ] || fail "cannot record birth of $1 PID $2; inspect $RUN/$1.pid"
+  printf '%s\n%s\n' "$birth" "$3" > "$RUN/$1.owner"
 }
+# kill -0 alone conflates ESRCH and EPERM. Only ESRCH proves absence.
+# Print a state so a missing/broken interpreter cannot be mistaken for ESRCH.
+pid_state() {
+  python3 -B -c 'import os, sys
+try: os.kill(int(sys.argv[1]), 0)
+except ProcessLookupError: print("gone")
+else: print("present")' "$1"
+}
+# 0 = verified owner (prints PID), 1 = absent/untracked or proven reused,
+# 2 = cannot verify. Command/permissions/metadata failures are NOT absence.
 owned() {
-  local file="$RUN/$1.pid" pid birth args cmd exe
-  [ -f "$file" ] && [ -f "$RUN/$1.owner" ] || return 1
-  read -r pid < "$file" || return 1
-  { IFS= read -r birth; IFS= read -r args; } < "$RUN/$1.owner" || return 1
-  [[ "$pid" =~ ^[1-9][0-9]*$ ]] && [ "$birth" = "$(born "$pid")" ] || return 1
-  cmd="$(ps_command "$pid")" && [[ "$cmd" = *" $args" ]] || return 1
-  exe="$(ps -ww -p "$pid" -o comm= 2>/dev/null)" || return 1
-  case "$1:${exe##*/}:$args" in
-    desk:java:"-jar $RUN/compute-desk.jar $CONFIG"|desk-ui:[Pp]ython*:"-B /"*"/desk-ui/server.py") echo "$pid" ;;
-    *) return 1 ;;
+  local file="$RUN/$1.pid" owner="$RUN/$1.owner" pid birth args cmd exe current
+  local datefmt='^[[:space:]]*[A-Z][a-z]{2} [A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}[[:space:]]*$'
+  if [[ ! -e "$file" && ! -e "$owner" ]]; then
+    # After TERM a vanished tracking record alone is not evidence of exit.
+    [[ -z "${2:-}" || "$(pid_state "$2")" = gone ]] && return 1
+    return 2
+  fi
+  [[ -f "$file" ]] && read -r pid < "$file" && [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 2
+  [[ -z "${2:-}" || "$pid" = "$2" ]] || return 2
+  case "$(pid_state "$pid")" in gone) return 1 ;; present) ;; *) return 2 ;; esac
+  [[ -f "$owner" ]] && { IFS= read -r birth && IFS= read -r args; } < "$owner" || return 2
+  current="$(born "$pid")" && [[ "$birth" =~ $datefmt && "$current" =~ $datefmt ]] || return 2
+  [ "$birth" = "$current" ] || return 1  # a different process; never signal it
+  cmd="$(ps_command "$pid")" && [[ "$cmd" = *" $args" ]] || return 2
+  exe="$(ps -ww -p "$pid" -o comm= 2>/dev/null)" || return 2
+  # Reject extra flags or a different script preceding the expected suffix.
+  local launcher="${cmd%" $args"}"
+  [[ "$launcher" = "$exe" || "$launcher" != *[[:space:]]* ]] || return 2
+  case "$1:${exe##*/}:${launcher##*/}:$args" in
+    desk:java:java:"-jar $RUN/compute-desk.jar $CONFIG"|desk-ui:[Pp]ython*:[Pp]ython*:"-B /"*"/desk-ui/server.py") echo "$pid" ;;
+    *) return 2 ;;
   esac
 }
+unverified() { fail "cannot verify $1; leaving tracking intact: inspect $RUN/$1.pid and $RUN/$1.owner"; }
 # Pre-UI deployments did not record a PID. Adopt only the exact legacy launch
 # of this checkout's shared jar and config, never another tree's Java command.
 legacy_desk() {
-  local pid cmd
+  local pid cmd listing
+  listing="$(ps -ww -axo pid=,command=)" && [ -n "$listing" ] || return 2
   while read -r pid cmd; do
     case "$cmd" in "java -jar $RUN/compute-desk.jar $CONFIG"|/*"/java -jar $RUN/compute-desk.jar $CONFIG") echo "$pid" ;; esac
-  done < <(ps -ww -axo pid=,command=)
+  done <<< "$listing"
+}
+require_absent() {
+  if owned "$1" >/dev/null; then fail "owned $1 already running; use restart"
+  else [ "$?" = 1 ] || unverified "$1"; fi
+  rm -f "$RUN/$1.pid" "$RUN/$1.owner"
 }
 stop_owned() {
   local name="$1" pid
   if pid="$(owned "$name")"; then
     kill -TERM "$pid" || fail "cannot stop $name PID $pid"
-    for _ in {1..40}; do owned "$name" >/dev/null || break; sleep .25; done
-    owned "$name" >/dev/null && fail "$name PID $pid is still running; inspect it before retrying"
-  fi
-  rm -f "$RUN/$name.pid" "$RUN/$name.owner"
+    for _ in {1..40}; do
+      if owned "$name" "$pid" >/dev/null; then sleep .25
+      elif [ "$?" = 1 ]; then rm -f "$RUN/$name.pid" "$RUN/$name.owner"; return 0
+      else unverified "$name"; fi
+    done
+    fail "$name PID $pid did not verifiably stop; inspect $RUN/$name.pid"
+  elif [ "$?" = 1 ]; then rm -f "$RUN/$name.pid" "$RUN/$name.owner"
+  else unverified "$name"; fi
 }
 check_tree() {
   tree="$(cd "${1:-$TREE}" && pwd -P)"
@@ -62,9 +95,11 @@ check_tree() {
   [ -f "$tree/desk-ui/server.py" ] || fail "no desk UI in $tree; use the selected tree's scripts/desk"
 }
 start() {
-  local pid s
-  owned desk-ui >/dev/null && fail 'owned UI already running; use restart'
-  if owned desk >/dev/null || [ -n "$(legacy_desk)" ]; then fail 'desk already running; use restart'; fi
+  local pid s legacy
+  require_absent desk-ui
+  require_absent desk
+  legacy="$(legacy_desk)" || fail 'cannot check for a legacy desk'
+  [ -z "$legacy" ] || fail 'desk already running; use restart'
   # Diagnose a conflicting listener before reconnecting either harness side.
   python3 -c 'import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(("127.0.0.1",8282))' || fail 'UI port 8282 unavailable'
   if ! probe_up; then
@@ -105,14 +140,24 @@ start() {
 stop() {
   local legacy
   stop_owned desk-ui
-  if ! owned desk >/dev/null; then
-    legacy="$(legacy_desk)"
+  if [[ ! -e "$RUN/desk.pid" && ! -e "$RUN/desk.owner" ]]; then
+    legacy="$(legacy_desk)" || fail 'cannot check for a legacy desk'
     if [ -n "$legacy" ]; then
       [[ "$legacy" =~ ^[1-9][0-9]*$ ]] || fail 'multiple legacy desks: refusing to signal'
       remember desk "$legacy" "-jar $RUN/compute-desk.jar $CONFIG"
     fi
   fi
   stop_owned desk
+}
+show_pid() {
+  local pid
+  if pid="$(owned "$1")"; then echo "$1 PID: $pid"
+  elif [ "$?" != 1 ]; then unverified "$1"
+  else
+    pid=''
+    if [ "$1" = desk ]; then pid="$(legacy_desk)" || fail 'cannot check for a legacy desk'; fi
+    echo "$1 PID: ${pid:-not running}"
+  fi
 }
 # Allow offline ownership tests to source the helpers without running a command.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
@@ -127,8 +172,8 @@ case "${1:-status}" in
       stop) stop; echo stopped ;;
     esac ;;
   status)
-    echo "desk PID: $(owned desk || legacy_desk)"
-    echo "UI PID: $(owned desk-ui || echo 'not running')"
+    show_pid desk
+    show_pid desk-ui
     probe_up && "$HARNESS" status || echo 'probe not running' ;;
   *) fail 'usage: scripts/desk start|restart [tree] | stop | status' ;;
 esac

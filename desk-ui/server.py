@@ -71,7 +71,7 @@ class Desk:
         with self.lock:
             self.sessions = sessions
             self.checked = checked if sessions else 0
-            self.baselined = self.venue.previous is not None and not warnings
+            self.baselined = self.venue.previous is not None and not self.venue.reconciling and not warnings
             self.warning = ' '.join(filter(None, [*warnings, self.venue.notice]))
 
     def run(self):

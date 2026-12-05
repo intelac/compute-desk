@@ -1,6 +1,7 @@
 """Ticket, catalog and fund-side blotter. Nothing here can execute at the venue."""
 import math
 import re
+from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 
 
@@ -53,13 +54,22 @@ def ticket(body):
 
 
 def fields(row):
+    # CounterpartyHarness records Message.toString(). Only SOH separates fields;
+    # a literal pipe (even '|11=...') is data. Never decode the MCP display text.
     raw = row['raw']
+    if not raw.endswith('\x01'):
+        return {}
     result = {}
-    for part in raw.split('\x01' if '\x01' in raw else '|'):
+    for part in raw[:-1].split('\x01'):
         tag, sep, value = part.partition('=')
-        if sep:
-            result.setdefault(tag, value)
+        if not sep or not tag.isascii() or not tag.isdigit() or tag in result:
+            return {}  # not an unambiguous flat FIX message
+        result[tag] = value
     return result
+
+
+def resend(f):
+    return f.get('43') == 'Y' or f.get('97') == 'Y'
 
 
 def route(row, f, direction, msg, sender, target):
@@ -68,27 +78,62 @@ def route(row, f, direction, msg, sender, target):
 
 class Blotter:
     def __init__(self):
-        self.orders = {}
+        self.window = set()
+        self.orders = []
+        self.by_id = defaultdict(list)
 
     def observe(self, rows):
+        # The probe returns a rolling, chronological window. A capture includes
+        # the millisecond timestamp and the original FIX header/sequence, not just 11.
+        window = set()
         for row in rows:
+            capture = (row['at'], row['direction'], row['raw'])
+            if capture in window:
+                continue
+            window.add(capture)
+            if capture in self.window:
+                continue
             f = fields(row)
             cl = f.get('11')
-            if not cl:
+            if not cl or resend(f):
                 continue
-            if route(row, f, 'out', 'D', 'FUNDX', 'DESK') and f.get('115') == 'FUNDX' and cl not in self.orders:
+            if route(row, f, 'out', 'D', 'FUNDX', 'DESK') and f.get('115') == 'FUNDX':
                 qty, px = decimal(f.get('38')), decimal(f.get('44'))
-                self.orders[cl] = dict(clOrdId=cl, at=row['at'], symbol=f.get('55', ''),
-                                       quantity=f.get('38'), price=f.get('44'), status='PENDING', reason='',
-                                       notional=str(qty * px) if None not in (qty, px) else None)
-            order = self.orders.get(cl)
-            if not order or order['status'] != 'PENDING' or not route(row, f, 'in', '8', 'DESK', 'FUNDX'):
-                continue
-            if (f.get('150'), f.get('39')) == ('8', '8'):
-                order.update(status='REJECTED', reason=f.get('58', ''))
-            elif ((f.get('150'), f.get('39')) == ('F', '2') and decimal(f.get('151')) == 0
-                  and decimal(f.get('14')) is not None and decimal(f.get('14')) == decimal(order['quantity'])):
-                order.update(status='FILLED')
+                order = dict(clOrdId=cl, at=row['at'], symbol=f.get('55', ''), side=f.get('54'),
+                             quantity=f.get('38'), price=f.get('44'), status='PENDING', reason='',
+                             notional=str(qty * px) if None not in (qty, px) else None,
+                             venueId=None)
+                self.orders.append(order)
+                self.by_id[cl].append(order)
+            elif route(row, f, 'in', '8', 'DESK', 'FUNDX'):
+                self.report(self.by_id.get(cl, ()), f)
+        self.window = window
+
+    @staticmethod
+    def report(instances, f):
+        # Never choose by recency or 'only one still pending': a delayed report
+        # can name an older, even terminal, instance. Use the echoed order terms
+        # and any real OrderID learned on an unambiguous fund acknowledgement.
+        venue_id = f.get('37') if f.get('37') != 'NONE' else None
+        kind = f.get('150'), f.get('39')
+        if venue_id:
+            bound = [o for o in instances if o['venueId'] == venue_id]
+            instances = bound or [o for o in instances if o['venueId'] is None]
+        matches = [o for o in instances
+                   if ('55' not in f or f['55'] == o['symbol'])
+                   and ('54' not in f or f['54'] == o['side'])
+                   and ('38' not in f or decimal(f['38']) == decimal(o['quantity']))
+                   and ('44' not in f or decimal(f['44']) == decimal(o['price']))
+                   and (kind != ('F', '2') or decimal(f.get('14')) == decimal(o['quantity']))]
+        if len(matches) != 1 or matches[0]['status'] != 'PENDING':
+            return
+        order = matches[0]
+        if venue_id:
+            order['venueId'] = venue_id
+        if kind == ('8', '8') and '58' in f:
+            order.update(status='REJECTED', reason=f['58'])
+        elif kind == ('F', '2') and decimal(f.get('151')) == 0 and decimal(f.get('14')) is not None:
+            order.update(status='FILLED')
 
     def newest(self):
-        return sorted((r.copy() for r in reversed(self.orders.values())), key=lambda r: r['at'], reverse=True)
+        return sorted((r.copy() for r in reversed(self.orders)), key=lambda r: r['at'], reverse=True)

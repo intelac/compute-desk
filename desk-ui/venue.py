@@ -1,12 +1,13 @@
 """Single-owner simulated venue. Only a continuous market window can authorize sends."""
-from orders import decimal, fields, number, route
-from probe import ProbeError
+from orders import decimal, fields, number, resend, route
+from probe import ProbeError, ToolFailure
 
 
 class Venue:
     def __init__(self, request):
         self.request = request
         self.previous = None
+        self.reconciling = False
         self.seen = set()
         self.working = {}
         self.notice = ''
@@ -15,9 +16,13 @@ class Venue:
         # Never finish an old ack after reconnect or retry a send of uncertain outcome.
         self.previous = None
         self.working.clear()
+        self.reconciling = False
         self.notice = reason
 
     def observe(self, rows):
+        # Desk calls this only after a fresh logged-on status and market traffic.
+        recovering = self.reconciling
+        self.reconciling = False
         old = self.previous
         self.previous = rows
         start = 0
@@ -45,7 +50,7 @@ class Venue:
                 continue
             if route(row, f, 'in', 'D', 'DESK', 'GPUX') and cl not in self.seen:
                 self.seen.add(cl)
-                if f.get('43') == 'Y' or f.get('97') == 'Y' or f.get('40') != '2':
+                if recovering or resend(f) or f.get('40') != '2':
                     continue
                 try:
                     args = dict(clOrdId=cl, orderId='GPUX-' + cl, symbol=f['55'],
@@ -64,9 +69,12 @@ class Venue:
                     continue
                 stage, args = work
                 if (stage in ('ack sent', 'fill') and f.get('37') == args['orderId']
+                        and f.get('55') == args['symbol'] and f.get('54') == ('1' if args['side'] == 'buy' else '2')
+                        and decimal(f.get('38')) == decimal(args['orderQty'])
                         and f.get('150') == f.get('39') == '0' and decimal(f.get('14')) == 0
                         and decimal(f.get('151')) == decimal(args['orderQty'])):
-                    self.working[cl] = ('fill', args)
+                    if not resend(f):
+                        self.working[cl] = ('fill', args)
                 else:
                     # A fill, an unexpected report, or someone else's ack. Don't trade again.
                     del self.working[cl]
@@ -83,6 +91,17 @@ class Venue:
                 continue
             try:
                 self.request('harness_send_execution', {**args, **report})
+            except ToolFailure as e:
+                # Includes 'not logged on' reported by HarnessRig.on *during* dispatch.
+                self.interrupt(f'{stage} send for {cl} unconfirmed (no retry); rebaselining: {e}')
+                return
             except ProbeError as e:
-                # Not proof of non-delivery. Observe the outgoing wire; never repeat this stage.
-                self.notice = f'{stage} send for {cl} unconfirmed (no retry): {e}'
+                # A lost RPC reply is not proof of non-delivery or of logoff. Drop
+                # the batch, retaining only the ability to confirm this ACK on a
+                # fresh, overlapping market poll. A fill can never be retried.
+                self.working.clear()
+                if stage == 'ack':
+                    self.working[cl] = ('ack sent', args)
+                self.reconciling = True
+                self.notice = f'{stage} send for {cl} unconfirmed (no retry); checking continuity: {e}'
+                return

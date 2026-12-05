@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#0b0d12;color:#e8eaf0;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;overflow:hidden}
+.sub{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;padding:0 90px;text-align:center;font-size:42px;font-weight:600;line-height:1.2;background:#0b0d12}
+.chip{position:absolute;top:26px;right:40px;background:#e0af68;color:#0b0d12;font-weight:700;font-size:24px;padding:6px 16px;border-radius:8px;letter-spacing:.5px}
+svg{position:absolute;left:0;top:0}
+text{font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#e8eaf0}
+.t{font-size:30px;font-weight:700}.s{font-size:21px;fill:#9aa4b2}
+</style>
+<svg width="1920" height="930" id="svg"></svg>
+<div class="chip" id="chip">HOW TANTALUM WORKS</div>
+<div class="sub" id="sub"></div>
+<script>
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('svg');
+const el=(tag,a,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e};
+const C={amber:'#e0af68',green:'#9ece6a',red:'#f7768e',blue:'#7aa2f7',purple:'#bb9af7',line:'#3b4252',box:'#141821',dim:'#2a2f3a'};
+// nodes: id,x,y,w,h,title,sub
+const N={
+ req:[960,95,620,96,'Requirement','issue #1: contract gate for GPU-hour forwards'],
+ req2:[330,95,470,96,'New requirement · 16:51','"show me every FIX message"'],
+ sup:[960,265,760,110,'Super agent (router)','understand · plan · split · delegate · integrate'],
+ spec:[250,480,300,104,'Spec','subagent'],
+ des:[605,480,300,104,'Design','4 specialists in parallel'],
+ code:[960,480,300,104,'Code','subagent'],
+ qa:[1315,480,300,104,'QA','human-written FIX tests'],
+ rev:[1670,480,300,104,'Review','read-only, security brief'],
+ new:[605,665,330,96,'New task','FIX message stream'],
+ gate:[1315,665,330,96,'Person approves','human merge gate'],
+ dep:[1670,665,300,96,'Deploy','live · 12/12 FIX checks'],
+};
+const rail=['Journal','Trajectory','Replay','Watchdog','Approvals','Any model'];
+const railSub=['append-only record','every turn on a timeline','re-run any turn','stalls cut off','enterprise controls','one-line model route'];
+const G={};
+// edges
+const E=[['req','sup'],['sup','spec'],['sup','des'],['sup','code'],['sup','qa'],['sup','rev'],['req2','sup'],['sup','new'],['sup','gate'],['gate','dep']];
+const edgeG=el('g',{});
+const P=id=>({x:N[id][0],y:N[id][1],h:N[id][3],w:N[id][2]});
+const path=(a,b)=>{const A=P(a),B=P(b);let x1=A.x,y1=A.y+A.h/2,x2=B.x,y2=B.y-B.h/2;
+ if(a==='req2'){x1=A.x+A.w/2;y1=A.y;x2=B.x-B.w/2;y2=B.y;return `M${x1},${y1} C${x1+120},${y1} ${x2-120},${y2} ${x2},${y2}`}
+ if(a==='sup'&&b==='new')return 'M860,320 Q782,360 782,430 L782,590 Q782,617 750,617';
+ if(a==='sup'&&b==='gate')return 'M1060,320 Q1492,360 1492,430 L1492,590 Q1492,617 1460,617';
+ if(a==='gate'){x1=A.x+A.w/2;y1=A.y;x2=B.x-B.w/2;y2=B.y;return `M${x1},${y1} L${x2},${y2}`}
+ const my=(y1+y2)/2;return `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`};
+const EP={};E.forEach(([a,b])=>{EP[a+'>'+b]=el('path',{d:path(a,b),stroke:C.line,'stroke-width':3,fill:'none',opacity:0},edgeG)});
+for(const id in N){const [x,y,w,h,t,s]=N[id];const g=el('g',{opacity:0});
+ G[id]={g,r:el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:16,fill:C.box,stroke:C.line,'stroke-width':3},g),
+  t:el('text',{x:x,y:y-6,'text-anchor':'middle',class:'t'},g),s:el('text',{x:x,y:y+28,'text-anchor':'middle',class:'s'},g),
+  badge:el('text',{x:x+w/2-22,y:y-h/2+30,'text-anchor':'middle','font-size':26},g),
+  mini:[0,1,2,3].map(i=>el('circle',{cx:x-45+i*30,cy:y+h/2-14,r:7,fill:C.amber,opacity:0},g))};
+ G[id].t.textContent=t;G[id].s.textContent=s;}
+const railG=el('g',{});const RX=i=>200+i*304, RY=850;
+const RB=rail.map((n,i)=>{const g=el('g',{opacity:.25},railG);el('rect',{x:RX(i)-140,y:RY-42,width:280,height:84,rx:14,fill:C.box,stroke:C.blue,'stroke-width':2},g);
+ el('text',{x:RX(i),y:RY-4,'text-anchor':'middle',class:'t','font-size':26},g).textContent=n;el('text',{x:RX(i),y:RY+26,'text-anchor':'middle',class:'s'},g).textContent=railSub[i];return g});
+el('text',{x:960,y:RY-62,'text-anchor':'middle',class:'s','font-size':22},railG).textContent='Tantalum runtime underneath every agent';
+const dotG=el('g',{});
+// ---------- timeline ----------
+const T=22;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+// node states over time: [appear, runStart, done, color override events]
+const S={req:{a:0.2},sup:{a:1.0},spec:{a:2.6,run:2.9,done:4.0},des:{a:3.0,run:3.3,done:5.2,par:1},code:{a:3.4,run:5.4,done:6.4},qa:{a:3.8,run:6.6,done:7.4},rev:{a:4.2,run:7.6,bad:8.4,run2:10.6,done:11.4},
+ req2:{a:11.8},new:{a:13.0,run:13.3,done:15.2},gate:{a:15.4,run:15.6,done:16.6},dep:{a:16.8,run:17.0,done:17.8}};
+// re-run of code for fix
+S.rev.done2=11.4;S.code.run2=9.2;S.code.done2=10.0;S.qa.run2=10.0;S.qa.done2=10.6;
+// dots: [from,to,start,dur,color]
+const D=[['req','sup',0.9,0.7,C.blue],
+ ['sup','spec',2.4,0.5,C.blue],['sup','des',2.8,0.5,C.blue],['sup','code',3.2,0.5,C.blue],['sup','qa',3.6,0.5,C.blue],['sup','rev',4.0,0.5,C.blue],
+ ['spec','sup',4.0,0.5,C.green,1],['des','sup',5.2,0.5,C.green,1],['code','sup',6.4,0.5,C.green,1],['qa','sup',7.4,0.5,C.green,1],
+ ['rev','sup',8.5,0.7,C.red,1],['sup','code',9.2,0.5,C.amber],['code','sup',10.0,0.4,C.green,1],['sup','qa',10.0,0.4,C.amber],['sup','rev',10.4,0.4,C.amber],['rev','sup',11.4,0.5,C.green,1],
+ ['req2','sup',12.1,0.8,C.purple],['sup','new',12.8,0.5,C.purple],['new','sup',15.2,0.5,C.green,1],['sup','gate',15.2,0.5,C.blue],['gate','dep',16.5,0.4,C.green]];
+const dots=D.map(d=>el('circle',{r:11,fill:d[4],opacity:0},dotG));
+// journal drops: every dot end drops a small dot to Journal
+const drops=D.map(d=>el('circle',{r:6,fill:C.blue,opacity:0},dotG));
+const subs=[[0,'A requirement comes in. The super agent reads it and plans the work.'],[2.4,'It splits the work and hands each stage to a subagent. Design runs four specialists in parallel.'],
+ [7.6,'A reviewer agent finds a real bug. The super agent sends it back for a fix and re-tests.'],[11.7,'A new requirement arrives mid-build. The super agent adds a task. Nothing restarts.'],
+ [15.2,'A person approves at the merge gate. The factory deploys and checks it live.'],[18.2,'Every step lands in one journal: trajectory, replay, watchdog, approvals, any model.']];
+function state(id,t){const s=S[id];if(t<s.a)return 'hidden';
+ if(s.done2&&t>=s.done2)return 'done';if(s.run2&&t>=s.run2)return 'run';
+ if(s.bad&&t>=s.bad&&!(s.run2&&t>=s.run2))return 'bad';
+ if(s.done&&t>=s.done)return 'done';if(s.run&&t>=s.run)return 'run';return 'idle';}
+window.render=function(t){
+ for(const id in N){const st=state(id,t),g=G[id];g.g.setAttribute('opacity',st==='hidden'?0:clamp(seg(t,S[id].a,S[id].a+.35)));
+  let stroke=C.line,badge='';if(st==='run'){stroke=C.amber}else if(st==='done'){stroke=C.green;badge='✓'}else if(st==='bad'){stroke=C.red;badge='!'}
+  if(id==='sup'){stroke=t>1.5?C.purple:C.line}if(id==='req'||id==='req2'){stroke=id==='req'?C.blue:C.purple}
+  const pulse=st==='run'?(0.5+0.5*Math.sin(t*9)):0;
+  g.r.setAttribute('stroke',stroke);g.r.setAttribute('stroke-width',st==='run'?4+2*pulse:3);g.badge.textContent=badge;g.badge.setAttribute('style','fill:'+(st==='bad'?C.red:C.green)+';font-weight:800');
+  if(id==='rev')g.s.textContent=st==='bad'?'FIX injection found':'read-only, security brief';
+  if(id==='rev')g.s.setAttribute('style',st==='bad'?'fill:#f7768e;font-weight:700':'');
+  const nm=(id==='des'||id==='code'&&false)?4:(st==='run'?3:0);
+  g.mini.forEach((c,i)=>{const on=st==='run'&&(id==='des'||i<3);c.setAttribute('opacity',on?0.35+0.65*Math.max(0,Math.sin(t*7-i*0.9)):0)});}
+ E.forEach(([a,b])=>{const ta=Math.max(S[a].a,S[b].a);EP[a+'>'+b].setAttribute('opacity',clamp(seg(t,ta,ta+.4))*0.9)});
+ D.forEach((d,i)=>{const [a,b,st,du,col,back]=d;const p=EP[(back?b:a)+'>'+(back?a:b)];const L=p.getTotalLength();let v=seg(t,st,st+du);
+  const on=t>=st&&t<=st+du;dots[i].setAttribute('opacity',on?1:0);if(on){const pt=p.getPointAtLength(L*(back?1-ease(v):ease(v)));dots[i].setAttribute('cx',pt.x);dots[i].setAttribute('cy',pt.y)}
+  // journal drop from destination after arrival
+  const dv=seg(t,st+du,st+du+0.6);const dest=P(b);const on2=t>st+du&&t<st+du+0.6;drops[i].setAttribute('opacity',on2?0.9:0);
+  if(on2){const x0=dest.x,y0=dest.y+dest.h/2,x1=RX(0),y1=RY-42;drops[i].setAttribute('cx',x0+(x1-x0)*ease(dv));drops[i].setAttribute('cy',y0+(y1-y0)*ease(dv))}});
+ RB.forEach((g,i)=>{const on=i===0?t>1.6:t>18.2+i*0.45;g.setAttribute('opacity',on?1:0.25)});
+ let txt='';subs.forEach(([a,s])=>{if(t>=a)txt=s});document.getElementById('sub').textContent=txt;
+};
+window.T=T;render(0);
+</script>

@@ -17,31 +17,16 @@
   "sub": "Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow"
  },
  {
-  "seconds": 3,
+  "seconds": 2,
   "image": "evidence/2026-12-05T05-14-55-317Z.png",
   "chip": "TANTALUM",
   "sub": "Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent."
  },
  {
-  "seconds": 4,
-  "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue \u00b7 never writes code \u00b7 event-driven</span></div><div class='arrow' style='margin:14px'>\u2193 task(...) \u2193</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command \u2192 an append-only journal you can replay</p>",
-  "chip": "THE FACTORY",
-  "sub": "One router agent hands each SDLC stage to a subagent"
- },
- {
-  "seconds": 3,
-  "images": [
-   "evidence/sub-t217-0-top.png",
-   "evidence/sub-t521-0-end.png"
-  ],
-  "chip": "3 CODE \u00b7 4 QA",
-  "sub": "Code, then QA against human-written FIX tests: 4/12 \u2192 10/10"
- },
- {
-  "seconds": 4,
-  "image": "evidence/2026-12-05T05-56-53-734Z.png",
-  "chip": "5 REVIEW",
-  "sub": "The reviewer agent caught a real FIX injection. Fixed and re-tested."
+  "seconds": 22,
+  "anim": true,
+  "sub": "(animated flow)",
+  "chip": "HOW TANTALUM WORKS"
  },
  {
   "seconds": 3,
@@ -56,28 +41,16 @@
   "sub": "Impact, plan, code, regression, review, release: under 10 minutes"
  },
  {
-  "seconds": 3.5,
-  "image": "run/video/team/c-spec-doc.png",
-  "chip": "TEAMMATE'S LAPTOP \u00b7 1 SPEC",
-  "sub": "Same factory on my teammate's laptop: a spec subagent writes versioned requirements"
- },
- {
   "seconds": 5,
   "image": "run/video/team/c-design4.png",
-  "chip": "2 DESIGN \u00b7 4 SUBAGENTS IN PARALLEL",
-  "sub": "Four specialist subagents design at once: FIX and venue, risk, platform, QA"
- },
- {
-  "seconds": 4,
-  "image": "run/video/team/c-reviewer-traj.png",
-  "chip": "INDEPENDENT REVIEWER \u00b7 TRAJECTORY",
-  "sub": "An independent reviewer agent checks all six design docs. Every turn is on the timeline."
+  "chip": "TEAMMATE'S LAPTOP \u00b7 4 DESIGN SUBAGENTS IN PARALLEL",
+  "sub": "Same factory on my teammate's laptop: four specialist subagents design at once"
  },
  {
   "seconds": 3,
-  "image": "run/video/team/c-stage-status.png",
-  "chip": "ROUTER \u00b7 STAGE GATE",
-  "sub": "The router holds code until a person approves the business rules"
+  "image": "run/video/team/c-reviewer-traj.png",
+  "chip": "INDEPENDENT REVIEWER \u00b7 TRAJECTORY",
+  "sub": "An independent reviewer agent checks all six design docs. Every turn is on the timeline."
  },
  {
   "seconds": 5,
@@ -90,12 +63,6 @@
   "image": "run/video/team/c-queued.png",
   "chip": "SUPERAGENT",
   "sub": "The router queues it alongside. None of the four running tasks stops."
- },
- {
-  "seconds": 2.5,
-  "image": "run/video/team/overview-working4.png",
-  "chip": "OVERVIEW",
-  "sub": "One overview: who is working, who is idle, what is done"
  },
  {
   "seconds": 3,

@@ -3,6 +3,8 @@
 **Turn GPU compute into something Wall Street can order directly.**
 Built end to end by an auditable AI software factory, at c0mpiled-15 SanFransokyo #3, Tokyo, 2026-12-05.
 
+**Demo video (90 s):** [video/compute-desk-demo.mp4](video/compute-desk-demo.mp4)
+
 > GPU compute is becoming a commodity. CME and ICE have announced compute futures. But to trade them, every broker needs pre-trade risk rules for GPU contracts: which chips, which regions, when a chip is retired. And those rules change every few months.
 >
 > Compute Desk is a pre-trade risk gateway that brokers plug into their existing FIX system. A fund sends an order as usual. Compute Desk checks it and passes only compliant orders to the exchange.

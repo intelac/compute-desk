@@ -23,28 +23,16 @@
   "sub": "Built by Tantalum: our own AI software factory, not a wrapper around someone else's agent"
  },
  {
-  "seconds": 40,
+  "seconds": 48,
   "anim": true,
   "sub": "(animated flow)",
   "chip": "HOW TANTALUM WORKS"
- },
- {
-  "seconds": 4,
-  "image": "run/video/team/c-design4.png",
-  "chip": "SAME WORKFLOW \u00b7 ANOTHER PROJECT",
-  "sub": "The same Tantalum workflow on another project: four specialist subagents at once"
  },
  {
   "seconds": 3,
   "html": "<div class='code'>16:51  teammate, looking at the desk:\n       \"I just want to see every FIX event, message by message\"\n16:56  router hands issue #6 to a coder subagent\n17:06  headed QA passed \u00b7 17:13 review: fix round\n17:41  QA passed again; review flags one edge case\n18:07  person at the merge gate: ship, edge case tracked in #7\n18:09  live on the desk, 12/12 FIX checks</div>",
   "chip": "REQUIREMENT FROM A USER",
   "sub": "A real user asked for a change at 16:51. Live at 18:09, every step journaled."
- },
- {
-  "seconds": 3,
-  "image": "run/factory-report.png",
-  "chip": "FACTORY REPORT",
-  "sub": "Read from the journal: 35 subagent runs, 1,139 model calls, 15 human messages"
  },
  {
   "seconds": 4,
@@ -65,7 +53,7 @@
   "sub": "Bad contracts never reach the exchange. The desk tells the fund exactly why."
  },
  {
-  "seconds": 6,
+  "seconds": 5,
   "image": "run/video/desk6/rel-detail.png",
   "chip": "BROKER DESK VIEW \u00b7 FIX message stream",
   "sub": "Every FIX message in and out, newest first. Click one to see every tag."

@@ -93,11 +93,18 @@ C2.forEach((c,i)=>{dot(EP['c'+i],c.a-0.25,0.35,C.amber);if(c.done<50)dot(EP['c'+
 const drops=[];C2.forEach(c=>{[c.a+0.3,c.done].forEach(t=>{if(t<50)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.blue,opacity:0},dotG)})})});
 // continuous running stage 4: periodic dots
 for(let k=0;k<0;k++)C2.slice(11,15).forEach((c,j)=>{const t=15+k*0.6+j*0.15;if(t<19)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.amber,opacity:0},dotG)})});
-const subs=[[0,'A requirement comes in. The router agent plans it and opens a subagent for each stage.'],[1.5,'Requirements: a spec subagent turns the issue into 10 testable rules.'],
- [5.6,'Design and code: architect and coder subagents, two features in parallel.'],[13.6,'Testing: QA runs FIX tests that people wrote first. 4 of 12 became 10 of 10.'],
- [17.2,'Code review: a read-only reviewer catches a real FIX injection. Fixed and re-tested.'],[21.4,'Deployment: a person approves the merge. Live with 12 of 12 FIX checks.'],
- [24.4,'Operations: an ops subagent reports health and flags orders the market never answered.'],[26.9,'Then the market changes: MI300X delisted, B300 and Osaka listed. Live again in under ten minutes.'],
- [30.0,'Underneath: an event-driven core. Agents wake on events; every step is journaled.'],[35.0,'Crash-safe, replayable, auditable, and it runs on any model.']];
+const subs=[[0,'A requirement arrives: check every GPU contract before it reaches the market.'],[1.2,'The router agent opens a session for it and plans eight stages.'],
+ [2.0,'Stage 1, its own session: a spec subagent writes 10 testable rules.'],[5.0,'Two more spec subagents start other features in parallel.'],
+ [7.5,'Stage 2, design session: an architect subagent plans the gate.'],[10.5,'Two more design subagents work in parallel.'],
+ [13.1,'Stage 3, code session: a coder subagent writes code and unit tests.'],[16.0,'Two coders work at once, each in its own git worktree.'],
+ [18.1,'Stage 4, QA session: a QA subagent runs FIX tests people wrote first.'],[20.3,'4 of 12 checks passing became 10 of 10.'],
+ [22.9,'Stage 5, review session: a read-only reviewer finds a FIX injection.'],[25.4,'The router sends it back: coder fixes, QA re-tests, reviewer approves.'],
+ [28.5,'Stage 6, deploy session: a person approves the merge.'],[30.2,'The deploy subagent ships it: live with 12 of 12 FIX checks.'],
+ [32.5,'Stage 7, ops session: an ops subagent checks health, flags unanswered orders.'],
+ [35.9,'Stage 8: the market changes. MI300X delisted, B300 and Osaka listed.'],[37.6,'A maintainer subagent plans, codes and tests it. Live in under 10 minutes.'],
+ [40.0,'Underneath: an event-driven core. Messages, results, approvals are events.'],[42.4,'An event wakes an agent for one turn. Idle agents cost nothing.'],
+ [44.4,'Every turn is written to an append-only journal.'],[46.0,'Work survives a crash, and every step can be audited and replayed.']];
+
 
 // ---- event-driven core scene ----
 const ev=el('g',{opacity:0});
@@ -120,8 +127,8 @@ evDots.push({p:pLoop,t:36.5,d:1.2,c:el('circle',{r:8,fill:C.green,opacity:0},ev)
 function renderEv(t){ev.setAttribute('opacity',clamp(seg(t,30,30.6)));
  evDots.forEach(d=>{const on=t>=d.t&&t<=d.t+d.d;d.c.setAttribute('opacity',on?1:0);if(on){const L=d.p.getTotalLength(),v=seg(t,d.t,d.t+d.d);const pt=d.p.getPointAtLength(L*(d.rev?1-v:v));d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y)}});
  BEN.forEach((g,i)=>g.setAttribute('opacity',clamp(seg(t,33+i*1.4,33.5+i*1.4))))}
-window.T=40;
-window.render=function(t){
+window.T=48;
+window.render=function(rt){const t=rt<40?rt*0.75:30+(rt-40)*1.25;
  items.forEach(it=>{it.g.setAttribute('opacity',clamp(seg(t,it.a,it.a+.35)));let st='idle';
   if(it.run!==undefined){if(t>=it.done)st='done';else if(t>=it.run)st='run'}
   if(it.bad!==undefined&&t>=it.bad)st=t>=it.fixed?'done':'bad';
@@ -144,7 +151,7 @@ window.render=function(t){
  const nx=TL.findIndex(d=>t<d[1]);let y2;if(nx<0)y2=TLY(5);else if(nx===0)y2=TLY(0);else y2=TLY(nx-1)+(TLY(nx)-TLY(nx-1))*seg(t,TL[nx-1][1],TL[nx][1]);tlFill.setAttribute('y2',y2);
  row2.setAttribute('opacity',clamp(seg(t,18.5,19)));
  renderEv(t);
- let s='';subs.forEach(([a,x])=>{if(t>=a)s=x});document.getElementById('sub').textContent=s;
+ let s='';subs.forEach(([a,x])=>{if(rt>=a)s=x});document.getElementById('sub').textContent=s;
 };
 render(0);
 </script>

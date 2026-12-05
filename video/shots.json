@@ -1,17 +1,17 @@
 [
  {
-  "seconds": 4,
+  "seconds": 3,
   "html": "<h1>Compute Desk</h1><p>GPU compute that Wall Street can order directly</p>",
   "sub": "CME and ICE have announced GPU compute futures. Wall Street wants to trade compute."
  },
  {
-  "seconds": 5,
+  "seconds": 4,
   "chip": "THE PROBLEM",
   "sub": "But funds trade through FIX, and most GPU capacity is still bought on web consoles.",
   "html": "<div class='flow'><div class='box'><b>Funds \u00b7 banks</b><span>trade through FIX</span></div><div class='arrow' style='color:#f7768e'>\u2715</div><div class='box'><b>GPU capacity</b><span>bought on web consoles</span></div></div>"
  },
  {
-  "seconds": 5,
+  "seconds": 4,
   "html": "<div class='flow'><div class='box'><b>Fund \u00b7 AI company</b><span>its own trading system<br>nothing to install</span></div><div class='arrow'>\u2192 FIX \u2192</div><div class='box hi'><b>Compute Desk</b><span>run by the broker<br>GPU contract rules<br>pre-trade risk</span></div><div class='arrow'>\u2192</div><div class='box'><b>CME / ICE compute futures</b><span>or a GPU rental marketplace<br>matches and fills</span></div></div><p style='margin-top:46px'>Exchanges match. Checking the order first is the broker's job. We don't match, clear or settle.</p>",
   "chip": "THE SOLUTION",
   "sub": "Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow"
@@ -36,6 +36,18 @@
   "sub": "Many sessions in parallel, none lost: you talk to one super agent, it tracks every subagent."
  },
  {
+  "seconds": 4,
+  "image": "run/video/team/review-sessions.png",
+  "chip": "IN OUR PROJECT \u00b7 CODE REVIEW",
+  "sub": "In code review, the super agent opened independent reviewers in parallel: code, FIX, security, risk."
+ },
+ {
+  "seconds": 3,
+  "image": "run/video/team/review-structure.png",
+  "chip": "CODE REVIEW \u00b7 HOW IT FLOWS",
+  "sub": "Findings go into review reports; an implementation agent fixes them and re-runs the tests."
+ },
+ {
   "seconds": 8,
   "anim": true,
   "sub": "(animated flow)",
@@ -55,25 +67,25 @@
   "sub": "A fund sends orders over FIX. Good ones fill. One over the $250,000 limit is refused."
  },
  {
-  "seconds": 3,
+  "seconds": 2,
   "image": "run/video/desk/010.png",
   "chip": "THE PRODUCT",
   "sub": "B300 in Osaka trades now: the rule change the factory shipped this afternoon"
  },
  {
-  "seconds": 3,
+  "seconds": 2,
   "image": "run/video/desk6/rel-top-3.png",
   "chip": "CLIENT \u00b7 BROKER DESK VIEW",
   "sub": "Bad contracts never reach the exchange. The desk tells the fund exactly why."
  },
  {
-  "seconds": 5,
+  "seconds": 4,
   "image": "run/video/desk6/rel-detail.png",
   "chip": "BROKER DESK VIEW \u00b7 FIX message stream",
   "sub": "Every FIX message in and out, newest first. Click one to see every tag."
  },
  {
-  "seconds": 3,
+  "seconds": 2,
   "html": "<div class='code'>docs/deployments.md   (written by the deploy agent)\n2026-12-05T06:06:36Z | 4e427d9 | 1 desk plugin | 11/12 conformance\n2026-12-05T06:19:26Z | a7c94ee | 1 desk plugin | 11/12 conformance\n2026-12-05T07:54:31Z | 746ba1c | 2 desk plugins | 12/12 conformance</div>",
   "chip": "READY TO SHIP",
   "sub": "Deployed, smoke-tested and health-checked by the factory"

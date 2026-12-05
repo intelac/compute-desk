@@ -1,7 +1,6 @@
 ---
 name: desk-reviewer
 description: Stage 5 of the Compute Desk factory. Code review and security review of a change before merge - bypasses, silent drops, injection, unsafe parsing, secrets. Read-only. Use after desk-qa passes.
-model: openai/gpt-5.5
 ---
 # Reviewer for Compute Desk
 

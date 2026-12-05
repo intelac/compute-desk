@@ -84,26 +84,27 @@ public final class ContractValidator {
         // membership failure (rule 4), never reported as a malformed code.
         String[] fields = symbol.split("-", -1);
         if (fields.length != FIELD_COUNT || !QUARTER_FIELD.matcher(fields[FIELD_COUNT - 1]).matches()) {
-            return Optional.of("malformed contract code " + symbol
+            return Optional.of("malformed contract code " + Text58Safe.value(symbol)
                     + " (expected GPU-<MODEL>-<REGION>-<YYYY>Q<n>, e.g. GPU-H100-TYO-2027Q1)");
         }
         String model = fields[1];
         String region = fields[2];
         String quarter = fields[3];
+        String safeSymbol = Text58Safe.value(symbol);
 
         // Rule 4 — listed models, exact and case-sensitive.
         if (!MODELS.contains(model)) {
-            return Optional.of("unknown GPU model " + model + " (contract " + symbol
+            return Optional.of("unknown GPU model " + Text58Safe.value(model) + " (contract " + safeSymbol
                     + "; supported models: H100, H200, B200, MI300X)");
         }
         // Rule 5 — listed delivery regions, exact and case-sensitive.
         if (!REGIONS.contains(region)) {
-            return Optional.of("unknown delivery region " + region + " (contract " + symbol
+            return Optional.of("unknown delivery region " + Text58Safe.value(region) + " (contract " + safeSymbol
                     + "; supported regions: TYO, SJC, IAD, FRA, SIN)");
         }
         // Rule 6 — the delivery quarter must not be before the current one.
         if (isPast(quarter)) {
-            return Optional.of("delivery quarter " + quarter + " is already past (contract " + symbol
+            return Optional.of("delivery quarter " + quarter + " is already past (contract " + safeSymbol
                     + "; delivery must not be before the current quarter)");
         }
         // Rule 7 — whole 8-GPU node-hours.
@@ -142,20 +143,20 @@ public final class ContractValidator {
      */
     private static Optional<String> lotRefusal(String raw) {
         if (raw == null) {
-            return Optional.of(lotText("none"));
+            return Optional.of(lotText(Text58Safe.value(null)));
         }
         BigDecimal quantity;
         try {
             quantity = new BigDecimal(raw);
         } catch (NumberFormatException garbage) {
-            return Optional.of(lotText(raw));
+            return Optional.of(lotText(Text58Safe.value(raw)));
         }
         BigDecimal renderedQuantity = quantity.stripTrailingZeros();
         if (!renderable(renderedQuantity)) {
-            return Optional.of(lotText(quantity.toString()));
+            return Optional.of(lotText(Text58Safe.value(quantity.toString())));
         }
         if (quantity.remainder(NODE_HOUR_LOT).signum() != 0) {
-            return Optional.of(lotText(renderQuantity(quantity)));
+            return Optional.of(lotText(Text58Safe.value(renderQuantity(quantity))));
         }
         return Optional.empty();
     }
@@ -173,10 +174,10 @@ public final class ContractValidator {
         try {
             price = new BigDecimal(raw);
         } catch (NumberFormatException garbage) {
-            return Optional.of(bandText(raw));
+            return Optional.of(bandText(Text58Safe.value(raw)));
         }
         if (price.compareTo(MIN_PRICE) < 0 || price.compareTo(MAX_PRICE) > 0) {
-            return Optional.of(bandText(renderPrice(price)));
+            return Optional.of(bandText(Text58Safe.value(renderPrice(price))));
         }
         return Optional.empty();
     }

@@ -1,7 +1,6 @@
 ---
 name: desk-maintainer
 description: Stage 8 of the Compute Desk factory. Change existing desk behaviour safely when a rule, a dependency or the contract format changes (a migration), keeping every existing conformance check green. Use for maintenance requests on an already deployed feature.
-model: openai/gpt-5.5
 ---
 # Maintainer for Compute Desk
 

@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ContractValidatorTest {
@@ -126,6 +127,37 @@ final class ContractValidatorTest {
         assertEquals(
                 "price free USD per GPU-hour is outside the allowed band 0.10-20.00 USD per GPU-hour",
                 refuses(VALID_SYMBOL, "8000", "free"));
+    }
+
+    @Test
+    void malformedSymbolValueInText58IsEscapedAndLengthLimited() {
+        String longTail = "X".repeat(200);
+        String refusal = refuses("GPU-H100\u000155=EVIL-" + longTail, "8000", "2.15");
+
+        assertTrue(refusal.startsWith("malformed contract code GPU-H100\\u000155\\u003DEVIL-"));
+        assertTrue(refusal.contains(Text58Safe.TRUNCATION_MARKER));
+        assertFalse(refusal.contains("\u0001"));
+        assertFalse(refusal.contains("55=EVIL"));
+    }
+
+    @Test
+    void unparsableQuantityValueInText58IsEscapedAndLengthLimited() {
+        String refusal = refuses(VALID_SYMBOL, "lots\u000138=8000=" + "Q".repeat(200), "2.15");
+
+        assertTrue(refusal.startsWith("quantity lots\\u000138\\u003D8000\\u003D"));
+        assertTrue(refusal.contains(Text58Safe.TRUNCATION_MARKER));
+        assertFalse(refusal.contains("\u0001"));
+        assertFalse(refusal.contains("38=8000"));
+    }
+
+    @Test
+    void unparsablePriceValueInText58IsEscapedAndLengthLimited() {
+        String refusal = refuses(VALID_SYMBOL, "8000", "free\u000144=1.00=" + "P".repeat(200));
+
+        assertTrue(refusal.startsWith("price free\\u000144\\u003D1.00\\u003D"));
+        assertTrue(refusal.contains(Text58Safe.TRUNCATION_MARKER));
+        assertFalse(refusal.contains("\u0001"));
+        assertFalse(refusal.contains("44=1.00"));
     }
 
     @Test

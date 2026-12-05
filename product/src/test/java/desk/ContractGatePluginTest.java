@@ -63,6 +63,19 @@ final class ContractGatePluginTest {
     }
 
     @Test
+    void rejectionEnvelopeUsesAlreadySafeValidatorText58() {
+        FixMessage order = order("CL-1", "GPU-H100-TYO", "8000", "2.15");
+        String safeWhy = "malformed contract code GPU-H100\\u000155\\u003DEVIL"
+                + " (expected GPU-<MODEL>-<REGION>-<YYYY>Q<n>, e.g. GPU-H100-TYO-2027Q1)";
+
+        FixMessage report = ContractGatePlugin.rejection(order, safeWhy);
+
+        assertEquals(safeWhy, report.get(FixTags.TEXT));
+        assertFalse(report.get(FixTags.TEXT).contains("\u0001"));
+        assertFalse(report.get(FixTags.TEXT).contains("55=EVIL"));
+    }
+
+    @Test
     void nonNewOrderPassesThroughUntouched() {
         GateHarness harness = GateHarness.start();
         FixMessage cancel = FixMessage.of("F", Map.of(FixTags.SYMBOL, "GPU-Z9-TYO-2027Q1"));

@@ -23,19 +23,33 @@
   "sub": "Built by Tantalum: our own AI software factory, not a wrapper around someone else's agent"
  },
  {
-  "seconds": 48,
+  "seconds": 40,
   "anim": true,
   "sub": "(animated flow)",
-  "chip": "HOW TANTALUM WORKS"
+  "chip": "HOW TANTALUM WORKS",
+  "to": 600
  },
  {
-  "seconds": 3,
+  "seconds": 4,
+  "image": "run/video/team/c-design4.png",
+  "chip": "IN OUR PROJECT \u00b7 MANY SESSIONS, ONE MAIN WINDOW",
+  "sub": "Many sessions in parallel, none lost: you talk to one super agent, it tracks every subagent."
+ },
+ {
+  "seconds": 8,
+  "anim": true,
+  "sub": "(animated flow)",
+  "chip": "HOW TANTALUM WORKS",
+  "from": 600
+ },
+ {
+  "seconds": 2,
   "html": "<div class='code'>16:51  teammate, looking at the desk:\n       \"I just want to see every FIX event, message by message\"\n16:56  router hands issue #6 to a coder subagent\n17:06  headed QA passed \u00b7 17:13 review: fix round\n17:41  QA passed again; review flags one edge case\n18:07  person at the merge gate: ship, edge case tracked in #7\n18:09  live on the desk, 12/12 FIX checks</div>",
   "chip": "REQUIREMENT FROM A USER",
   "sub": "A real user asked for a change at 16:51. Live at 18:09, every step journaled."
  },
  {
-  "seconds": 4,
+  "seconds": 3,
   "image": "run/video/desk/004.png",
   "chip": "THE PRODUCT \u00b7 broker desk on :8282",
   "sub": "A fund sends orders over FIX. Good ones fill. One over the $250,000 limit is refused."
@@ -47,7 +61,7 @@
   "sub": "B300 in Osaka trades now: the rule change the factory shipped this afternoon"
  },
  {
-  "seconds": 4,
+  "seconds": 3,
   "image": "run/video/desk6/rel-top-3.png",
   "chip": "CLIENT \u00b7 BROKER DESK VIEW",
   "sub": "Bad contracts never reach the exchange. The desk tells the fund exactly why."
@@ -65,7 +79,7 @@
   "sub": "Deployed, smoke-tested and health-checked by the factory"
  },
  {
-  "seconds": 4,
+  "seconds": 3,
   "html": "<h1>Compute Desk</h1><p>built by Tantalum \u00b7 replayable \u00b7 runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>",
   "sub": "Compute Desk \u00b7 github.com/intelac/compute-desk"
  }

@@ -1,0 +1,7 @@
+# Short project description (draft)
+
+**Compute Desk: GPU compute that Wall Street can order directly. Built by Tantalum, our own auditable agent factory.**
+
+CME and ICE have announced GPU compute futures, so Wall Street is starting to treat compute as a commodity. But funds and banks trade through FIX, and most GPU capacity is still bought on web consoles, so institutional money can't reach it. Compute Desk is a FIX desk for GPU-hour forwards (for example, H100 Tokyo 2027Q1). A fund sends an order from its existing trading system, the desk checks the contract, quantity, price and risk limit, routes good orders to an existing GPU compute marketplace and refuses bad ones with a reason. It is a broker gateway with pre-trade risk, not an exchange: the broker runs it, and clients connect from their existing trading systems with nothing to install. Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow. RFS: Financial Services for Physical Infrastructure.
+
+We didn't hand-write it. Tantalum, our event-driven agent runtime, ran the whole lifecycle: a router agent handed spec, design, code, QA, review, deploy, operations and maintenance to eight stage subagents, two features ran in parallel, and the reviewer caught a real FIX injection bug before release. QA runs human-written tests over real FIX from both sides of the desk. Every model call and command is in a replayable journal; today: 22 subagent runs, 658 model calls, 7 human messages. Runs on your own hardware with any model (AI for Air-Gapped Environments).

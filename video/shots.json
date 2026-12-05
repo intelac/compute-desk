@@ -6,13 +6,13 @@
  },
  {
   "seconds": 5,
-  "image": "run/video/src/monitor.png",
   "chip": "THE PROBLEM",
-  "sub": "But funds trade through FIX, and most GPU capacity is still bought on web consoles."
+  "sub": "But funds trade through FIX, and most GPU capacity is still bought on web consoles.",
+  "html": "<div class='flow'><div class='box'><b>Funds \u00b7 banks</b><span>trade through FIX</span></div><div class='arrow' style='color:#f7768e'>\u2715</div><div class='box'><b>GPU capacity</b><span>bought on web consoles</span></div></div>"
  },
  {
   "seconds": 5,
-  "html": "<div class='flow'><div class='box'><b>Fund · AI company</b><span>its own trading system<br>nothing to install</span></div><div class='arrow'>→ FIX →</div><div class='box hi'><b>Compute Desk</b><span>run by the broker<br>GPU contract rules<br>pre-trade risk</span></div><div class='arrow'>→</div><div class='box'><b>CME / ICE compute futures</b><span>or a GPU rental marketplace<br>matches and fills</span></div></div><p style='margin-top:46px'>Exchanges match. Checking the order first is the broker's job. We don't match, clear or settle.</p>",
+  "html": "<div class='flow'><div class='box'><b>Fund \u00b7 AI company</b><span>its own trading system<br>nothing to install</span></div><div class='arrow'>\u2192 FIX \u2192</div><div class='box hi'><b>Compute Desk</b><span>run by the broker<br>GPU contract rules<br>pre-trade risk</span></div><div class='arrow'>\u2192</div><div class='box'><b>CME / ICE compute futures</b><span>or a GPU rental marketplace<br>matches and fills</span></div></div><p style='margin-top:46px'>Exchanges match. Checking the order first is the broker's job. We don't match, clear or settle.</p>",
   "chip": "THE SOLUTION",
   "sub": "Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow"
  },
@@ -24,14 +24,14 @@
  },
  {
   "seconds": 7,
-  "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue · never writes code · event-driven</span></div><div class='arrow' style='margin:14px'>↓ task(...) ↓</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command → an append-only journal you can replay</p>",
+  "html": "<div class='box hi' style='font-size:34px'><b>Router agent</b><span>reads the issue \u00b7 never writes code \u00b7 event-driven</span></div><div class='arrow' style='margin:14px'>\u2193 task(...) \u2193</div><div class='tree'><div class='box'><b>1 Spec</b></div><div class='box'><b>2 Design</b></div><div class='box'><b>3 Code</b></div><div class='box'><b>4 QA</b></div><div class='box'><b>5 Review</b></div><div class='box'><b>6 Deploy</b></div><div class='box'><b>7 Ops</b></div><div class='box'><b>8 Maintain</b></div></div><p style='margin-top:34px'>every model call and command \u2192 an append-only journal you can replay</p>",
   "chip": "THE FACTORY",
   "sub": "One router agent hands each SDLC stage to a subagent"
  },
  {
   "seconds": 3.5,
   "image": "evidence/sub-t8-0-end.png",
-  "chip": "1 SPEC · subagent",
+  "chip": "1 SPEC \u00b7 subagent",
   "sub": "Spec and design: written by subagents from the issue"
  },
  {
@@ -40,8 +40,8 @@
    "evidence/sub-t217-0-top.png",
    "evidence/sub-t521-0-end.png"
   ],
-  "chip": "3 CODE · 4 QA",
-  "sub": "Code, then QA against human-written FIX tests: 4/12 → 10/10"
+  "chip": "3 CODE \u00b7 4 QA",
+  "sub": "Code, then QA against human-written FIX tests: 4/12 \u2192 10/10"
  },
  {
   "seconds": 6,
@@ -58,7 +58,7 @@
  {
   "seconds": 5,
   "image": "evidence/sub-t800-0-end.png",
-  "chip": "8 MAINTAIN · subagent",
+  "chip": "8 MAINTAIN \u00b7 subagent",
   "sub": "Impact, plan, code, 22/22 unit tests, regression, review, release: under 10 minutes"
  },
  {
@@ -74,10 +74,22 @@
   "sub": "Read from the journal: 22 subagent runs, 658 model calls, 7 human messages"
  },
  {
-  "seconds": 24,
-  "image": "run/video/src/monitor.png",
+  "seconds": 7,
+  "image": "run/video/desk/004.png",
+  "chip": "THE PRODUCT \u00b7 broker desk on :8282",
+  "sub": "A fund sends orders over FIX. Good ones fill. One over the $250,000 limit is refused."
+ },
+ {
+  "seconds": 6,
+  "image": "run/video/desk/010.png",
   "chip": "THE PRODUCT",
-  "sub": "A fund places orders. Good contracts fill at the (simulated) venue. Bad ones are refused, with the reason."
+  "sub": "B300 in Osaka trades now: the rule change the factory shipped this afternoon"
+ },
+ {
+  "seconds": 11,
+  "image": "run/video/desk/028.png",
+  "chip": "THE PRODUCT",
+  "sub": "Bad contracts never reach the exchange. The desk tells the fund exactly why."
  },
  {
   "seconds": 5,
@@ -87,7 +99,7 @@
  },
  {
   "seconds": 5,
-  "html": "<h1>Compute Desk</h1><p>built by Tantalum · replayable · runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>",
-  "sub": "Compute Desk · github.com/intelac/compute-desk"
+  "html": "<h1>Compute Desk</h1><p>built by Tantalum \u00b7 replayable \u00b7 runs on your hardware</p><p style='color:#e8eaf0;margin-top:30px'>github.com/intelac/compute-desk</p>",
+  "sub": "Compute Desk \u00b7 github.com/intelac/compute-desk"
  }
 ]

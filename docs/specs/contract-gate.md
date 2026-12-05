@@ -4,6 +4,12 @@ Feature: `docs/issues/01-contract-gate.md` (issue #1) — validate GPU-hour forw
 contracts before they reach the venue. Definition of done:
 `python3 qa/desk_conformance.py contract` passes.
 
+## Changes
+
+- 2026-12-05 — [Issue #3](../issues/03-maintenance-b300-osa.md) lists B300 and
+  Osaka (OSA). MI300X's last listed delivery is 2027Q2 inclusive; this does
+  not reopen past quarters. The refusal envelope is unchanged.
+
 ## Goal
 
 Refuse, before it reaches the venue, any fund order whose symbol is a GPU-hour
@@ -15,7 +21,8 @@ while passing every order that is not a GPU contract through untouched.
 
 Rules are evaluated in order and the first refusing rule wins, so the Text(58)
 the fund receives is deterministic. `{...}` marks a value substituted from the
-order; the example text is the exact string for the conformance case named.
+order. Offending values in Text(58) retain the existing escaping of control
+characters and `=` and the 80-character cap per rendered value.
 
 1. **Only new orders are examined** (never refuses). The gate acts only on
    NewOrderSingle (35=D) from the fund client. Any other message type passes
@@ -34,20 +41,25 @@ order; the example text is the exact string for the conformance case named.
    Text(58): `malformed contract code {symbol} (expected GPU-<MODEL>-<REGION>-<YYYY>Q<n>, e.g. GPU-H100-TYO-2027Q1)`
    — e.g. `malformed contract code GPU-H100-TYO (expected GPU-<MODEL>-<REGION>-<YYYY>Q<n>, e.g. GPU-H100-TYO-2027Q1)`.
 
-4. **Listed models.** `<MODEL>` is one of H100, H200, B200, MI300X (exact,
+4. **Listed models.** `<MODEL>` is one of H100, H200, B200, B300, MI300X (exact,
    case-sensitive). Rule 3 runs first, so an unknown model is a membership
    failure, never reported as a malformed code.
-   Text(58): `unknown GPU model {model} (contract {symbol}; supported models: H100, H200, B200, MI300X)`
-   — e.g. `unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, MI300X)`.
+   Text(58): `unknown GPU model {model} (contract {symbol}; supported models: H100, H200, B200, B300, MI300X)`
+   — e.g. `unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, B300, MI300X)`.
 
-5. **Listed delivery regions.** `<REGION>` is one of TYO, SJC, IAD, FRA, SIN
-   (exact, case-sensitive).
-   Text(58): `unknown delivery region {region} (contract {symbol}; supported regions: TYO, SJC, IAD, FRA, SIN)`
-   — e.g. `unknown delivery region XXX (contract GPU-H100-XXX-2027Q1; supported regions: TYO, SJC, IAD, FRA, SIN)`.
+5. **Listed delivery regions.** `<REGION>` is one of TYO, SJC, IAD, FRA, SIN,
+   OSA (exact, case-sensitive).
+   Text(58): `unknown delivery region {region} (contract {symbol}; supported regions: TYO, SJC, IAD, FRA, SIN, OSA)`
+   — e.g. `unknown delivery region XXX (contract GPU-H100-XXX-2027Q1; supported regions: TYO, SJC, IAD, FRA, SIN, OSA)`.
 
-6. **Delivery quarter not in the past.** `<YYYY>Q<n>` must not be before the
-   quarter containing the desk's current date; the current quarter itself is
-   allowed.
+6. **Listed delivery quarter.** First, for MI300X only, refuse delivery after
+   2027Q2 in any region. The cutoff applies to the contract's delivery
+   quarter, not the date of the order.
+   Text(58): `MI300X is delisted after 2027Q2 (contract {symbol})`
+   — e.g. `MI300X is delisted after 2027Q2 (contract GPU-MI300X-OSA-2027Q3)`.
+
+   For every model, delivery must not be before the quarter containing the
+   desk's current date; the current quarter itself is allowed if listed.
    Text(58): `delivery quarter {quarter} is already past (contract {symbol}; delivery must not be before the current quarter)`
    — e.g. `delivery quarter 2024Q1 is already past (contract GPU-H100-TYO-2024Q1; delivery must not be before the current quarter)`.
 
@@ -82,7 +94,7 @@ skipped), so the run prints `10/10 passed` and exits 0:
 | check name (feature `contract`) | rules exercised |
 |---|---|
 | a well-formed H100 Tokyo forward reaches the venue | 1, 2, 3–9 all pass |
-| every listed model and region is accepted | 4, 5 (check runs MI300X/FRA; the rule covers all twenty pairs) |
+| every listed model and region is accepted | 4–6 (check runs MI300X/FRA for next quarter, which must be listed) |
 | an unknown GPU model is refused, and the fund is told which | 4, 10 (Text(58) contains `Z9`) |
 | an unknown delivery region is refused | 5, 10 (Text(58) contains `XXX`) |
 | a delivery quarter already past is refused | 6, 10 (Text(58) contains `2024Q1`) |
@@ -94,8 +106,10 @@ skipped), so the run prints `10/10 passed` and exits 0:
 
 Command: `python3 qa/desk_conformance.py contract`
 (run the demo first with `scripts/desk start`; the script exits 2, not a pass,
-when the probe sides are not logged on. The delivered-quarter checks compute
-the next quarter at run time, so they stay valid as dates move.)
+when the probe sides are not logged on). The MI300X/FRA fixture expects a
+forward for the next quarter at run time: this expectation holds through a
+computed delivery of 2027Q2, but conflicts with issue #3 starting at 2027Q3.
+Fixed-clock unit tests cover the cutoff independently of the probe date.
 
 The `risk` checks (250,000 USD notional) are a separate feature and are not
 part of this acceptance.

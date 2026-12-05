@@ -31,10 +31,12 @@ import java.util.regex.Pattern;
 public final class ContractValidator {
 
     /** Models the desk delivers (rule 4) — exact strings, case-sensitive. */
-    static final List<String> MODELS = List.of("H100", "H200", "B200", "MI300X");
+    static final List<String> MODELS = List.of("H100", "H200", "B200", "B300", "MI300X");
 
     /** Regions the desk delivers to (rule 5) — exact strings, case-sensitive. */
-    static final List<String> REGIONS = List.of("TYO", "SJC", "IAD", "FRA", "SIN");
+    static final List<String> REGIONS = List.of("TYO", "SJC", "IAD", "FRA", "SIN", "OSA");
+
+    private static final String MI300X_LAST_DELIVERY = "2027Q2";
 
     private static final String OUR_PREFIX = "GPU-";
     private static final int FIELD_COUNT = 4; // GPU, MODEL, REGION, YYYYQn
@@ -95,14 +97,17 @@ public final class ContractValidator {
         // Rule 4 — listed models, exact and case-sensitive.
         if (!MODELS.contains(model)) {
             return Optional.of("unknown GPU model " + Text58Safe.value(model) + " (contract " + safeSymbol
-                    + "; supported models: H100, H200, B200, MI300X)");
+                    + "; supported models: " + String.join(", ", MODELS) + ")");
         }
         // Rule 5 — listed delivery regions, exact and case-sensitive.
         if (!REGIONS.contains(region)) {
             return Optional.of("unknown delivery region " + Text58Safe.value(region) + " (contract " + safeSymbol
-                    + "; supported regions: TYO, SJC, IAD, FRA, SIN)");
+                    + "; supported regions: " + String.join(", ", REGIONS) + ")");
         }
-        // Rule 6 — the delivery quarter must not be before the current one.
+        // Rule 6 — fixed-width YYYYQn from rule 3 sorts in calendar order.
+        if ("MI300X".equals(model) && quarter.compareTo(MI300X_LAST_DELIVERY) > 0) {
+            return Optional.of("MI300X is delisted after " + MI300X_LAST_DELIVERY + " (contract " + safeSymbol + ")");
+        }
         if (isPast(quarter)) {
             return Optional.of("delivery quarter " + quarter + " is already past (contract " + safeSymbol
                     + "; delivery must not be before the current quarter)");

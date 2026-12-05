@@ -48,10 +48,11 @@ final class ContractValidatorTest {
         accepts("GPU-H100-TYO-2027Q1", "8000", "2.15");
         accepts("GPU-H200-TYO-2027Q1", "8000", "2.15");
         accepts("GPU-B200-TYO-2027Q1", "8000", "2.15");
+        accepts("GPU-B300-TYO-2027Q1", "8000", "2.15");
         accepts("GPU-MI300X-TYO-2027Q1", "8000", "2.15");
 
         assertEquals(
-                "unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, MI300X)",
+                "unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, B300, MI300X)",
                 refuses("GPU-Z9-TYO-2027Q1", "8000", "2.15"));
     }
 
@@ -62,9 +63,10 @@ final class ContractValidatorTest {
         accepts("GPU-H100-IAD-2027Q1", "8000", "2.15");
         accepts("GPU-H100-FRA-2027Q1", "8000", "2.15");
         accepts("GPU-H100-SIN-2027Q1", "8000", "2.15");
+        accepts("GPU-H100-OSA-2027Q1", "8000", "2.15");
 
         assertEquals(
-                "unknown delivery region XXX (contract GPU-H100-XXX-2027Q1; supported regions: TYO, SJC, IAD, FRA, SIN)",
+                "unknown delivery region XXX (contract GPU-H100-XXX-2027Q1; supported regions: TYO, SJC, IAD, FRA, SIN, OSA)",
                 refuses("GPU-H100-XXX-2027Q1", "8000", "2.15"));
     }
 
@@ -79,6 +81,32 @@ final class ContractValidatorTest {
         assertEquals(
                 "delivery quarter 2024Q1 is already past (contract GPU-H100-TYO-2024Q1; delivery must not be before the current quarter)",
                 refuses("GPU-H100-TYO-2024Q1", "8000", "2.15"));
+    }
+
+    @Test
+    void mi300xTradesThrough2027Q2ButNotForPastDelivery() {
+        accepts("GPU-MI300X-OSA-2027Q2", "8000", "2.15");
+        assertEquals(
+                "delivery quarter 2026Q3 is already past (contract GPU-MI300X-OSA-2026Q3; delivery must not be before the current quarter)",
+                refuses("GPU-MI300X-OSA-2026Q3", "8000", "2.15"));
+    }
+
+    @Test
+    void mi300xIsDelistedForAllDeliveryAfter2027Q2() {
+        assertEquals("MI300X is delisted after 2027Q2 (contract GPU-MI300X-OSA-2027Q3)",
+                refuses("GPU-MI300X-OSA-2027Q3", "8000", "2.15"));
+        assertEquals("MI300X is delisted after 2027Q2 (contract GPU-MI300X-FRA-2028Q1)",
+                refuses("GPU-MI300X-FRA-2028Q1", "8000", "2.15"));
+    }
+
+    @Test
+    void otherListedModelsKeepTradingAfterTheCutoffUnderNormalLotRules() {
+        accepts("GPU-H100-OSA-2027Q3", "8000", "2.15");
+        accepts("GPU-H200-SJC-2028Q1", "8000", "2.15");
+        accepts("GPU-B200-FRA-2028Q1", "8000", "2.15");
+        accepts("GPU-B300-OSA-2028Q1", "8000", "2.15");
+        assertEquals("quantity 9 is not a whole 8-GPU node-hour lot (quantity must be a multiple of 8 GPU-hours)",
+                refuses("GPU-B300-OSA-2028Q1", "9", "2.15"));
     }
 
     @Test
@@ -166,7 +194,7 @@ final class ContractValidatorTest {
                 "malformed contract code GPU-Z9-TYO (expected GPU-<MODEL>-<REGION>-<YYYY>Q<n>, e.g. GPU-H100-TYO-2027Q1)",
                 refuses("GPU-Z9-TYO", "1001", "250.0"));
         assertEquals(
-                "unknown GPU model Z9 (contract GPU-Z9-XXX-2024Q1; supported models: H100, H200, B200, MI300X)",
+                "unknown GPU model Z9 (contract GPU-Z9-XXX-2024Q1; supported models: H100, H200, B200, B300, MI300X)",
                 refuses("GPU-Z9-XXX-2024Q1", "1001", "250.0"));
     }
 

@@ -3,6 +3,14 @@
 Stage 2 output for `docs/specs/contract-gate.md` (issue `docs/issues/01-contract-gate.md`).
 Definition of done: `python3 qa/desk_conformance.py contract` prints `10/10 passed`, exit 0.
 
+## Changes
+
+- 2026-12-05 — [Issue #3](../issues/03-maintenance-b300-osa.md): extend the
+  validator's model and region lists with B300 and OSA. Use those same ordered
+  lists in the unknown-value diagnostics. Enforce MI300X's last listed
+  delivery (2027Q2) in rule 6, not by removing MI300X from the model list.
+  The adapter, ExecutionReport fields and plugin registration do not change.
+
 ## 1. Context
 
 The fund (`FUND_X`, fingerprint `115=FUNDX`) sends FIX 4.4 NewOrderSingle to the desk's
@@ -24,8 +32,8 @@ including "pass through what is not ours", is enforced here; nothing downstream 
 | `desk.DeskMain` (one-line change) | `plugins()` returns `List.of(new ContractGatePlugin())` instead of `List.of()`. |
 
 Rule order is enforced inside the validator as a fixed sequence: prefix pass-through (2)
-→ code shape (3) → model (4) → region (5) → quarter (6) → lot (7) → limit-only (8) →
-band (9). Rule 3 before 4 is what makes an unknown model a membership failure, never
+→ code shape (3) → model (4) → region (5) → MI300X delivery cutoff, then past
+quarter (6) → lot (7) → limit-only (8) → band (9). Rule 3 before 4 is what makes an unknown model a membership failure, never
 "malformed". The gate adds rule 1 (`35=D` only) and rule 10 (the envelope).
 
 **Rendering values in Text(58).** QuickFIX/J 2.3.1 puts the probe's doubles on the wire
@@ -98,7 +106,7 @@ fund(probe)            desk 9980                                    venue 9981
 ## 5. Failure modes
 
 - **Malformed code** (`GPU-H100-TYO`, `2027Q5`, `27Q1`, extra fields): refused by rule 3
-  with its exact text, which embeds the offending symbol verbatim.
+  with its exact text, which embeds the offending symbol rendered by `Text58Safe`.
 - **Symbol absent or not `GPU-`-prefixed** (including lowercase `gpu-`): passes through —
   not ours; routing and the venue keep today's behaviour (unresolvable fingerprints still
   surface as `RoutingEvents.RULE_UNMATCHED`). The gate never widens its net.
@@ -110,9 +118,11 @@ fund(probe)            desk 9980                                    venue 9981
 - **Price(44) absent:** rule 8, fixed text. **Price present but unparsable:** refused
   under rule 9 with the raw value named. Both deterministic.
 - **Clock:** the validator takes a `Clock` (production: `Clock.systemDefaultZone()`).
-  Quarter arithmetic is `year*4 + (q-1)` compared against the current quarter; the current
-  quarter itself is allowed. The conformance's past case is fixed `2024Q1` and its
-  forwarded cases compute the next quarter at run time, so no date dependence leaks.
+  For MI300X, compare the shape-checked, fixed-width `YYYYQn` to `2027Q2` in
+  calendar order before consulting the clock. If later, return `MI300X is delisted
+  after 2027Q2 (contract {symbol})` using the existing `Text58Safe` symbol rendering.
+  Otherwise the usual `year*4 + (q-1)` check rejects past delivery for every model;
+  the current quarter itself is allowed.
 - **The gate must never throw.** `OrderPipeline.dispatch` runs inside
   `Context.emit`, which catches a listener's `RuntimeException`, logs it, and moves on —
   the order would vanish with no report to anyone. So the validator is *total* over its
@@ -134,8 +144,11 @@ Unit (`product/src/test/java/desk/`, JUnit 5, already in `product/pom.xml`):
   - pass-through: no `GPU-` prefix (incl. lowercase, absent symbol) accepts whatever
     quantity/price (`BP` ×100 @ 50);
   - shape: field count, `YYYY` width, `Q<n>` range, each with the spec's exact Text(58);
-  - models: H100/H200/B200/MI300X accepted, `Z9` refused with the spec's text;
-  - regions: TYO/SJC/IAD/FRA/SIN accepted, `XXX` refused;
+  - models: H100/H200/B200/B300/MI300X accepted for a listed quarter, `Z9` refused;
+  - regions: TYO/SJC/IAD/FRA/SIN/OSA accepted, `XXX` refused;
+  - MI300X: 2027Q2 accepted, 2027Q3 and 2028Q1 refused with the delisting text;
+    an expired MI300X quarter still fails the past-quarter check. Other listed
+    models can trade past the cutoff, subject to the existing rules;
   - quarter: current and next accepted, one quarter past refused (fixed `Clock`, e.g.
     2026-12-05 → 2026Q4 ok, 2026Q3 refused);
   - lots: 8/8000 ok, 1001/1000.5 refused (`{quantity}` rendered `1001`); 0 documented as

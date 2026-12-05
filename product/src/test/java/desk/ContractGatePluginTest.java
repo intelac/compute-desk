@@ -138,7 +138,7 @@ final class ContractGatePluginTest {
         assertFalse(terminalCalled.get());
         assertTrue(result.rejected());
         assertEquals(
-                "unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, MI300X)",
+                "unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, B300, MI300X)",
                 result.rejectReason());
         assertEquals(1, harness.transport.sent.size());
         Sent sent = harness.transport.sent.getFirst();

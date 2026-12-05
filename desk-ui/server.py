@@ -36,6 +36,9 @@ class Desk:
         self.warning = 'Connecting to fixprobe…'
 
     def poll(self):
+        # Captures use the local fixprobe host's epoch milliseconds. Take a lower
+        # bound on both traffic read times, not a cursor from the status call.
+        read_start_ms = time.time_ns() // 1_000_000
         sessions = {}
         windows = {}
         counts = {}
@@ -74,7 +77,7 @@ class Desk:
                 # A broken blotter feed disables the ticket, not the market cursor.
                 warnings.append(str(e))
         with self.lock:
-            self.stream.observe(windows, counts)
+            self.stream.observe(windows, counts, read_start_ms)
             self.sessions = sessions
             self.checked = checked if sessions else 0
             self.baselined = self.venue.previous is not None and not self.venue.reconciling and not warnings

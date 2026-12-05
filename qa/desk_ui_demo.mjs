@@ -1,5 +1,6 @@
 // Live acceptance only. QA owns the shared process; every click sends a FIX order.
 import assert from 'node:assert/strict';
+import { assertInspectorLayout } from './desk_ui_layout.mjs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -85,6 +86,7 @@ try {
           assert.ok(fields.includes(field), `selected ${dir} 35=${type}: missing ${field}`);
         }
         assert.equal(await pane.locator('pre').textContent(), `${fields.join('|')}|`);
+        await assertInspectorLayout(page);
       }
     }
     console.log(`${id}  ${symbol} × ${qty} @ ${px}  ${expected} ${text}`);

@@ -25,10 +25,10 @@ class StreamTests(unittest.TestCase):
         stream = MessageStream()
         old = [fund(str(i), i) for i in range(39)]
         repeat = fund('f', 40, **{'43':'Y'})
-        def poll(window):
-            stream.observe({'client': window}, {})
+        def poll(window, read_start=None):
+            stream.observe({'client': window}, {}, read_start or window[-1]['at'] + 1)
             return [r['id'] for r in stream.newest()]
-        original = poll(old + [repeat])
+        original = poll(old + [repeat], repeat['at'])
         twins = poll(old[1:] + [repeat, repeat])
         self.assertEqual(len(set(twins)), 40)
         self.assertEqual(twins[1:], original[:-1])
@@ -36,6 +36,21 @@ class StreamTests(unittest.TestCase):
         new = [fund('new', i + 50) for i in range(39)]
         self.assertEqual(poll([repeat] + new)[-1], twins[0])  # later of the two remains
         self.assertNotIn(twins[0], poll(new + [fund('newer', 90)]))
+
+    def test_full_window_ambiguous_twins_at_rollover_get_fresh_ids(self):
+        stream = MessageStream()
+        twin = fund('same', 40)
+        old = [fund(str(i), i) for i in range(38)] + [twin, twin]  # A, B
+        new = [twin, twin] + [fund(str(i), i) for i in range(41, 79)]  # B, C
+        def ids(window, read_start):
+            # Status can lag traffic; a count delta is not a traffic cursor.
+            stream.observe({'client': window}, {'client': 80}, read_start)
+            return {r['id'] for r in stream.newest()}
+        before = ids(old, twin['at'])
+        after = ids(new, new[-1]['at'] + 1)
+        self.assertEqual(len(after), 40)
+        self.assertTrue(before.isdisjoint(after))
+        self.assertEqual(after, ids(new, new[-1]['at'] + 2))
 
     def test_gap_reset_and_unavailable_side_do_not_keep_unverifiable_selection(self):
         stream = MessageStream()

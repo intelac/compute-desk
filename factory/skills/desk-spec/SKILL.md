@@ -1,6 +1,6 @@
 ---
 name: desk-spec
-description: Turn a Compute Desk feature request (a GitHub issue) into a short spec with acceptance criteria tied to the FIX conformance checks. Use as the first step for any new desk feature.
+description: Stage 1 of the Compute Desk factory. Turn a Compute Desk feature request (a GitHub issue) into a short spec with acceptance criteria tied to the FIX conformance checks. Use as the first step for any new desk feature.
 ---
 # Spec writer for Compute Desk
 

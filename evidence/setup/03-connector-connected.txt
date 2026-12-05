@@ -1,0 +1,13 @@
+Tantalum Connect 0.1.0
+服务器：http://127.0.0.1:8080
+电脑名：MacBook-Pro-2（macos 14.8.9 x86_64）
+主目录：/Users/kangyi/projects/compute-desk
+允许的目录：/Users/kangyi/projects/nexum-fix
+Git 查询：可用（允许目录里的任何仓库，每次按路径找）
+改文件：允许
+命令行：可用，/bin/bash；每条命令默认先在网页上问你
+浏览器：不允许（要允许请加 --allow-browser）
+每个操作会在下面打一行记录。按 Ctrl+C 断开。
+已连接，用户 kangyi，12-06 14:09 到期。
+14:10:09 - skills ~/projects/compute-desk/factory/skills ok 5
+14:10:09 - skills ~/projects/compute-desk/factory/skills ok 5

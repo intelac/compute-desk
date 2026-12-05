@@ -1,6 +1,6 @@
 ---
 name: desk-qa
-description: Build Compute Desk, restart the demo desk and run the FIX conformance checks against it from both sides with fixprobe. Use after desk-coder, before review.
+description: Stage 4 of the Compute Desk factory. Build Compute Desk, restart the demo desk and run the FIX conformance checks against it from both sides with fixprobe. Use after desk-coder, before review.
 ---
 # QA for Compute Desk
 

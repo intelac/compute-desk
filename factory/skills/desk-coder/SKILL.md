@@ -1,6 +1,6 @@
 ---
 name: desk-coder
-description: Implement one Compute Desk feature in Java from its spec in docs/specs, with unit tests, until mvn test passes. Use after desk-spec.
+description: Stage 3 of the Compute Desk factory. Implement one Compute Desk feature in Java from its spec in docs/specs, with unit tests, until mvn test passes. Use after desk-spec.
 ---
 # Coder for Compute Desk
 
@@ -9,7 +9,7 @@ Maven, module `product/`. Build and test: `cd product && mvn -q test`.
 The toolchain needs `source ~/projects/.toolchains/env.sh` first in the same
 command, e.g. `source ~/projects/.toolchains/env.sh && cd product && mvn -q test`.
 
-1. Read the spec in `docs/specs/`, then `product/src/main/java/desk/DeskMain.java`,
+1. Read the spec in `docs/specs/` and the design in `docs/design/`, then `product/src/main/java/desk/DeskMain.java`,
    then `docs/nexum-cheatsheet.md` (the exact engine API you need, with a
    working gate example). Do not guess engine APIs: if the cheatsheet does not
    have it, grep `~/projects/nexum-fix/nexum/src/main/java`.

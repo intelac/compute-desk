@@ -36,19 +36,21 @@ The real product is the factory behind it. When the exchange changes a rule, Tan
 
 Who pays: the broker. Who orders: the broker's clients, funds and AI companies.
 
-## Spoken script for the video (Yi), about 215 words
+## Spoken script for the video (Yi), about 210 words, timed to draft v3
 
-**[0:00]** CME and ICE have announced GPU compute futures: Wall Street wants to trade compute. But funds move money through FIX, and most GPU capacity is still bought on web consoles.
+**[0:00]** CME and ICE have announced GPU compute futures. Wall Street wants to trade compute. But funds trade through FIX, and most GPU capacity is still bought on web consoles.
 
-**[0:10]** Compute Desk fixes that: a fund sends a GPU-hour forward from its existing trading system, and the desk runs pre-trade risk checks and routes it to an existing compute marketplace. Brokers run it; clients connect with nothing to install. It lets any broker offer GPU compute to institutions tomorrow. We didn't write it. Tantalum, our own agent runtime, did.
+**[0:10]** Compute Desk is a pre-trade risk gateway that brokers plug into their existing FIX system. It lets any broker offer GPU compute futures to institutional clients tomorrow. And we didn't write it. Tantalum, our own agent runtime, did.
 
 **[0:20]** One router agent takes an issue and hands each stage to a subagent: spec, design, code, then QA against FIX tests that people wrote first. Four of twelve passing became ten of ten.
 
-**[0:34]** The reviewer agent found a real security bug: the rejection message echoed the fund's own input, so a crafted order could forge fields. Fixed, and tested again.
+**[0:33]** The reviewer agent found a real security bug: a crafted order could forge fields in the desk's reply. Fixed, and tested again.
 
-**[0:40]** Then the requirements changed: list B300 GPUs and Osaka, delist MI300X. The factory planned it, coded it, ran regression and shipped it in under ten minutes, and built two more features in parallel. And at 16:51 my teammate looked at the desk and asked to see every FIX message. The factory coded it, tested it and reviewed it, on its own. Every step is in a journal you can replay.
+**[0:38]** Then the exchange rules changed: list B300 and Osaka, delist MI300X. The factory shipped it in under ten minutes, and built two more features in parallel.
 
-**[0:55]** Here's the product. A fund places orders. Good contracts fill. Bad ones are refused, and the desk tells the fund exactly why.
+**[0:49]** And at 16:51, I looked at the desk and asked to see every FIX message. The factory coded it, tested it and reviewed it. Every step is in a journal you can replay.
+
+**[0:56]** Here's the product. A fund sends orders. Good ones fill. Bad ones never reach the exchange, and the desk tells the fund exactly why. Every FIX message is there to inspect.
 
 **[1:20]** Deployed, tested and health-checked by the factory. Compute Desk.
 

@@ -1,67 +1,134 @@
 #!/usr/bin/env bash
-# Run the demo desk and the probe around it.
-#
-#   scripts/desk start   [repo-or-worktree]   start the probe (if needed), the venue side, the desk, the fund side
-#   scripts/desk restart [repo-or-worktree]   stop the desk, start it from that tree's jar, reconnect the probe
-#   scripts/desk stop
-#   scripts/desk status
-#
-# The jar comes from <tree>/product/target/compute-desk.jar (build it first with
-# mvn package). Config and run data always come from the main checkout, so every
-# worktree is tested against the same desk configuration.
+# scripts/desk start|restart [tree]  -- use this script's tree by default
+# scripts/desk stop|status          -- the shared demo, not every Java/Python process
 set -euo pipefail
-HOME_REPO="$(cd "$(dirname "$0")/.." && pwd)"
-# A worktree's scripts/ is a copy; the run directory belongs to the main checkout.
-if [ -f "$HOME_REPO/.git" ]; then
-  HOME_REPO="$(cd "$(git -C "$HOME_REPO" rev-parse --git-common-dir)/.." && pwd)"
-fi
+TREE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+COMMON="$(git -C "$TREE" rev-parse --git-common-dir)"
+[[ "$COMMON" = /* ]] || COMMON="$TREE/$COMMON"
+HOME_REPO="$(cd "$COMMON/.." && pwd -P)"
 RUN="$HOME_REPO/run"
 CONFIG="$HOME_REPO/config/desk.yaml"
 PROBE_JAR="${PROBE_JAR:-$HOME/projects/nexum-fix/fixprobe/target/fixprobe.jar}"
 HARNESS="${HARNESS:-$HOME/projects/nexum-fix/scripts/harness}"
-export FIXPROBE_PORT="${FIXPROBE_PORT:-18199}"
+export FIXPROBE_PORT=18199
 [ -f "$HOME/projects/.toolchains/env.sh" ] && source "$HOME/projects/.toolchains/env.sh"
-mkdir -p "$RUN"
 
-probe_up() { curl -s -o /dev/null -m 2 -X POST "http://127.0.0.1:$FIXPROBE_PORT/mcp" -H 'content-type: application/json' -d '{}' ; }
+fail() { echo "$*" >&2; exit 1; }
+probe_up() { curl --noproxy '*' -s -o /dev/null -m 2 -X POST http://127.0.0.1:18199/mcp -H 'content-type: application/json' -d '{}'; }
+ps_command() { ps -ww -p "$1" -o command= 2>/dev/null; }
+born() { LC_ALL=C ps -p "$1" -o lstart= 2>/dev/null; }
 
-stop_desk() {
-  pkill -f "compute-desk.jar $CONFIG" 2>/dev/null || true
-  for _ in $(seq 1 20); do pgrep -f "compute-desk.jar $CONFIG" >/dev/null || return 0; sleep 0.5; done
-  pkill -9 -f "compute-desk.jar $CONFIG" || true
+# A PID alone can be reused. Check start time AND the original full invocation
+# before signalling; never kill by port or a substring match on a jar name.
+remember() {
+  local birth
+  birth="$(born "$2")" || fail "$1 exited; see $RUN/$1.out"
+  printf '%s\n%s\n' "$birth" "$3" > "$RUN/$1.owner"
+  echo "$2" > "$RUN/$1.pid"
 }
-
+owned() {
+  local file="$RUN/$1.pid" pid birth args cmd exe
+  [ -f "$file" ] && [ -f "$RUN/$1.owner" ] || return 1
+  read -r pid < "$file" || return 1
+  { IFS= read -r birth; IFS= read -r args; } < "$RUN/$1.owner" || return 1
+  [[ "$pid" =~ ^[1-9][0-9]*$ ]] && [ "$birth" = "$(born "$pid")" ] || return 1
+  cmd="$(ps_command "$pid")" && [[ "$cmd" = *" $args" ]] || return 1
+  exe="$(ps -ww -p "$pid" -o comm= 2>/dev/null)" || return 1
+  case "$1:${exe##*/}:$args" in
+    desk:java:"-jar $RUN/compute-desk.jar $CONFIG"|desk-ui:[Pp]ython*:"-B /"*"/desk-ui/server.py") echo "$pid" ;;
+    *) return 1 ;;
+  esac
+}
+# Pre-UI deployments did not record a PID. Adopt only the exact legacy launch
+# of this checkout's shared jar and config, never another tree's Java command.
+legacy_desk() {
+  local pid cmd
+  while read -r pid cmd; do
+    case "$cmd" in "java -jar $RUN/compute-desk.jar $CONFIG"|/*"/java -jar $RUN/compute-desk.jar $CONFIG") echo "$pid" ;; esac
+  done < <(ps -ww -axo pid=,command=)
+}
+stop_owned() {
+  local name="$1" pid
+  if pid="$(owned "$name")"; then
+    kill -TERM "$pid" || fail "cannot stop $name PID $pid"
+    for _ in {1..40}; do owned "$name" >/dev/null || break; sleep .25; done
+    owned "$name" >/dev/null && fail "$name PID $pid is still running; inspect it before retrying"
+  fi
+  rm -f "$RUN/$name.pid" "$RUN/$name.owner"
+}
+check_tree() {
+  tree="$(cd "${1:-$TREE}" && pwd -P)"
+  [ -f "$tree/product/target/compute-desk.jar" ] || fail "build $tree/product first (no compute-desk.jar)"
+  [ -f "$tree/desk-ui/server.py" ] || fail "no desk UI in $tree; use the selected tree's scripts/desk"
+}
 start() {
-  local tree="${1:-$HOME_REPO}"
-  tree="$(cd "$tree" && pwd)"
-  local jar="$tree/product/target/compute-desk.jar"
-  [ -f "$jar" ] || { echo "no jar at $jar; run mvn package in $tree/product first"; exit 1; }
+  local pid s
+  owned desk-ui >/dev/null && fail 'owned UI already running; use restart'
+  if owned desk >/dev/null || [ -n "$(legacy_desk)" ]; then fail 'desk already running; use restart'; fi
+  # Diagnose a conflicting listener before reconnecting either harness side.
+  python3 -c 'import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(("127.0.0.1",8282))' || fail 'UI port 8282 unavailable'
   if ! probe_up; then
-    (cd "$RUN" && nohup java -jar "$PROBE_JAR" "$FIXPROBE_PORT" > "$RUN/fixprobe.out" 2>&1 < /dev/null &)
-    for _ in $(seq 1 20); do probe_up && break; sleep 0.5; done
+    (cd "$RUN" && exec nohup java -jar "$PROBE_JAR" "$FIXPROBE_PORT") > "$RUN/fixprobe.out" 2>&1 < /dev/null &
+    for _ in {1..20}; do probe_up && break; sleep .5; done
   fi
   "$HARNESS" disconnect side=client >/dev/null 2>&1 || true
   "$HARNESS" disconnect side=market >/dev/null 2>&1 || true
   "$HARNESS" connect side=market port=9981 senderCompId=GPUX targetCompId=DESK >/dev/null
-  # Copy the jar so a rebuild in the tree cannot change the running desk under it.
-  cp "$jar" "$RUN/compute-desk.jar"
-  (cd "$HOME_REPO" && nohup java -jar "$RUN/compute-desk.jar" "$CONFIG" > "$RUN/desk.out" 2>&1 < /dev/null &)
-  for _ in $(seq 1 30); do grep -q "compute-desk started" "$RUN/desk.out" 2>/dev/null && break; sleep 0.5; done
+  cp "$tree/product/target/compute-desk.jar" "$RUN/compute-desk.jar"
+  (cd "$HOME_REPO" && exec nohup java -jar "$RUN/compute-desk.jar" "$CONFIG") > "$RUN/desk.out" 2>&1 < /dev/null &
+  pid=$!
+  remember desk "$pid" "-jar $RUN/compute-desk.jar $CONFIG"
+  for _ in {1..30}; do grep -q 'compute-desk started' "$RUN/desk.out" && break; sleep .5; done
+  grep 'compute-desk started' "$RUN/desk.out" || fail "desk startup failed; see $RUN/desk.out"
   "$HARNESS" connect side=client port=9980 senderCompId=FUNDX targetCompId=DESK >/dev/null
-  for _ in $(seq 1 30); do
+  for _ in {1..30}; do
     s="$("$HARNESS" status)"
-    if [ "$(grep -c 'logged on' <<<"$s")" -ge 2 ] && ! grep -q 'not logged on' <<<"$s"; then
-      grep "compute-desk started" "$RUN/desk.out"; echo "desk from $tree"; echo "both sides logged on"; return 0
-    fi
-    sleep 0.5
+    if grep -q '^client: logged on' <<< "$s" && grep -q '^market: logged on' <<< "$s"; then break; fi
+    sleep .5
   done
-  echo "sessions did not come up:"; "$HARNESS" status; tail -20 "$RUN/desk.out"; exit 1
+  # Bind and baseline precede readiness. Require the listener to report OUR PID.
+  nohup python3 -B "$tree/desk-ui/server.py" > "$RUN/desk-ui.out" 2>&1 < /dev/null &
+  pid=$!
+  remember desk-ui "$pid" "-B $tree/desk-ui/server.py"
+  for _ in {1..40}; do
+    kill -0 "$pid" 2>/dev/null || fail "UI exited; see $RUN/desk-ui.out"
+    if [ "$(curl --noproxy '*' -fs --max-time 1 http://127.0.0.1:8282/ready)" = "$pid" ]; then
+      owned desk-ui >/dev/null || fail 'UI PID does not match recorded invocation'
+      echo "desk and UI from $tree; both sides logged on; http://127.0.0.1:8282"
+      return 0
+    fi
+    sleep .5
+  done
+  stop_owned desk-ui
+  fail "UI not ready (sessions or baseline); see $RUN/desk-ui.out"
 }
-
+stop() {
+  local legacy
+  stop_owned desk-ui
+  if ! owned desk >/dev/null; then
+    legacy="$(legacy_desk)"
+    if [ -n "$legacy" ]; then
+      [[ "$legacy" =~ ^[1-9][0-9]*$ ]] || fail 'multiple legacy desks: refusing to signal'
+      remember desk "$legacy" "-jar $RUN/compute-desk.jar $CONFIG"
+    fi
+  fi
+  stop_owned desk
+}
+# Allow offline ownership tests to source the helpers without running a command.
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 case "${1:-status}" in
-  start)   start "${2:-}" ;;
-  restart) stop_desk; start "${2:-}" ;;
-  stop)    stop_desk; echo stopped ;;
-  status)  pgrep -fl "compute-desk.jar" || echo "desk not running"; probe_up && "$HARNESS" status || echo "probe not running" ;;
-  *) sed -n 2,12p "$0"; exit 2 ;;
+  start|restart|stop)
+    mkdir -p "$RUN"
+    mkdir "$RUN/desk-lifecycle.lock" 2>/dev/null || fail "lifecycle busy; if abandoned, inspect $RUN/desk-lifecycle.lock"
+    trap 'rmdir "$RUN/desk-lifecycle.lock"' EXIT
+    case "$1" in
+      start) check_tree "${2:-}"; start ;;
+      restart) check_tree "${2:-}"; stop; start ;;
+      stop) stop; echo stopped ;;
+    esac ;;
+  status)
+    echo "desk PID: $(owned desk || legacy_desk)"
+    echo "UI PID: $(owned desk-ui || echo 'not running')"
+    probe_up && "$HARNESS" status || echo 'probe not running' ;;
+  *) fail 'usage: scripts/desk start|restart [tree] | stop | status' ;;
 esac

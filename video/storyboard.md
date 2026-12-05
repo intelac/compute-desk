@@ -9,14 +9,9 @@ Structure (organizers' suggestion): problem 10 s, solution 10 s, factory 35 s, p
 | 0:00–0:04 | card | Compute Desk  GPU compute that Wall Street can order direct | **CME and ICE have announced GPU compute futures. Wall Street wants to trade compute.** |
 | 0:04–0:09 | THE PROBLEM | Funds · banks  trade through FIX   ✕   GPU capacity  boug | **But funds trade through FIX, and most GPU capacity is still bought on web consoles.** |
 | 0:09–0:14 | THE SOLUTION | Fund · AI company  its own trading system nothing to inst | **Compute Desk lets any broker offer GPU compute futures to institutional clients tomorrow** |
-| 0:14–0:16 | TANTALUM | evidence/2026-12-05T05-14-55-317Z.png | **Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent.** |
-| 0:16–0:38 | HOW TANTALUM WORKS |  | **(animated flow)** |
-| 0:38–0:41 | 8 REQUIREMENT CHANGE | # Maintenance: list B300 and the Osaka region, # | **Then the requirements changed: add B300 and Osaka, delist MI300X** |
-| 0:41–0:44 | 8 MAINTAIN · subagent | evidence/sub-t800-0-end.png | **Impact, plan, code, regression, review, release: under 10 minutes** |
-| 0:44–0:49 | TEAMMATE'S LAPTOP · 4 DESIGN SUBAGENTS IN PARALLEL | run/video/team/c-design4.png | **Same factory on my teammate's laptop: four specialist subagents design at once** |
-| 0:49–0:52 | INDEPENDENT REVIEWER · TRAJECTORY | run/video/team/c-reviewer-traj.png | **An independent reviewer agent checks all six design docs. Every turn is on the timeline.** |
-| 0:52–0:57 | 3 CODE · 4 SUBAGENTS + NEW REQUIREMENT | run/video/team/c-req.png | **Four agents build in parallel. A new requirement arrives mid-build.** |
-| 0:57–1:00 | SUPERAGENT | run/video/team/c-queued.png | **The router queues it alongside. None of the four running tasks stops.** |
+| 0:14–0:16 | TANTALUM | evidence/2026-12-05T05-14-55-317Z.png | **Built by Tantalum: our own AI software factory, not a wrapper around someone else's agent** |
+| 0:16–0:56 | HOW TANTALUM WORKS |  | **(animated flow)** |
+| 0:56–1:00 | SAME WORKFLOW · ANOTHER PROJECT | run/video/team/c-design4.png | **The same Tantalum workflow on another project: four specialist subagents at once** |
 | 1:00–1:03 | REQUIREMENT FROM A USER | 16:51  teammate, looking at the desk:        "I just want t | **A real user asked for a change at 16:51. Live at 18:09, every step journaled.** |
 | 1:03–1:06 | FACTORY REPORT | run/factory-report.png | **Read from the journal: 35 subagent runs, 1,139 model calls, 15 human messages** |
 | 1:06–1:10 | THE PRODUCT · broker desk on :8282 | run/video/desk/004.png | **A fund sends orders over FIX. Good ones fill. One over the $250,000 limit is refused.** |
@@ -36,23 +31,23 @@ The real product is the factory behind it. When the exchange changes a rule, Tan
 
 Who pays: the broker. Who orders: the broker's clients, funds and AI companies.
 
-## Spoken script for the video (Yi), about 202 words, timed to the current draft
+## Spoken script for the video (Yi), about 217 words, timed to the current draft
 
-**[0:00]** CME and ICE have announced GPU compute futures. Wall Street wants to trade compute. But funds trade through FIX, and most GPU capacity is still bought on web consoles.
+**[0:00]** Compute is becoming a commodity. CME and ICE have announced GPU compute futures. But institutions trade through FIX, and most GPU capacity is still bought on web consoles.
 
-**[0:09]** Compute Desk is a pre-trade risk gateway that brokers plug into their existing FIX system. Tantalum, our own agent runtime, built it.
+**[0:09]** Compute Desk is the pre-trade risk gateway that lets any broker offer GPU compute futures to institutional clients tomorrow.
 
-**[0:16]** Here's how Tantalum works. A super agent plans each requirement and hands every stage to a subagent, some in parallel. The reviewer finds a bug: it goes back for a fix. A new requirement mid-build: one more task, nothing restarts. A person approves, the factory deploys, and every step lands in a journal you can replay.
+**[0:14]** And we didn't hand-write it. Tantalum, our AI software factory, built it.
 
-**[0:38]** When the exchange changed its rules, the factory shipped the change in under ten minutes.
+**[0:16]** A requirement comes in, and the router agent opens a subagent for each stage. Requirements, design and code, with two features built in parallel. QA runs FIX tests people wrote first. The reviewer caught a real injection bug and sent it back. A person approved the merge, and it went live with twelve of twelve checks. Then the market changed: MI300X delisted, B300 listed. Live again in under ten minutes.
 
-**[0:44]** On my teammate's laptop, the same factory ran four specialists in parallel, an independent reviewer checked every design, and a new requirement slotted in mid-build.
+**[0:46]** Underneath is an event-driven core. Agents wake on events and cost nothing while idle. Every step is journaled, so work survives a crash and every decision can be audited and replayed, on any model.
 
-**[1:00]** And at 16:51 I asked to see every FIX message. It was live at 18:09.
+**[1:00]** At 16:51 I asked for a new feature: see every FIX message. It was live at 18:09.
 
-**[1:06]** Here's the product. A fund sends orders. Good ones fill. Bad ones never reach the exchange, and the desk tells the fund exactly why. Every FIX message is there to inspect.
+**[1:06]** Here's the product. A fund sends orders. Good ones fill. Bad ones never reach the exchange, and the desk says exactly why.
 
-**[1:23]** Deployed, tested and health-checked by the factory. Compute Desk.
+**[1:23]** Every rule change becomes tested, reviewed, auditable code, fast. That's Compute Desk, built by Tantalum.
 
 ## Still to do
 

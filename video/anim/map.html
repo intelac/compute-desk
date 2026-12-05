@@ -1,0 +1,130 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 30%,#141a33 0%,#0b0d16 70%);color:#e8eaf0;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;overflow:hidden}
+.sub{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;padding:0 90px;text-align:center;font-size:40px;font-weight:600;line-height:1.2;background:#0b0d12}
+.chip{position:absolute;top:18px;left:24px;background:#e0af68;color:#0b0d12;font-weight:700;font-size:22px;padding:5px 14px;border-radius:8px}
+svg{position:absolute;left:0;top:0}
+text{font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#e8eaf0}
+</style>
+<svg width="1920" height="930" id="svg"></svg>
+<div class="chip">HOW TANTALUM WORKS</div>
+<div class="sub" id="sub"></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('svg');
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const tx=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e};
+const C={blue:'#5b8def',purple:'#9b7bff',green:'#3fcf7f',amber:'#f0b45b',red:'#f7768e',line:'#33406a',box:'#121a33',dim:'#8a93b0',
+ col:['#2f9e6b','#4a7bd8','#9b6bd8','#3a8ee0']};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>clamp((t-a)/(b-a)),ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+tx(960,46,'Tantalum – NEXUM Project Execution Map',{'text-anchor':'middle','font-size':34,'font-weight':800});
+tx(960,76,'Stages 1–4: my teammate\'s run · Stages 5–8: our Compute Desk run today',{'text-anchor':'middle','font-size':19,fill:C.dim,style:'fill:#8a93b0'});
+const items=[];  // generic animated items {g,a,run,done,rect,col}
+function box(x,y,w,h,title,sub,o){const g=el('g',{opacity:0});const r=el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:12,fill:o.fill||C.box,stroke:o.stroke||C.line,'stroke-width':2.5},g);
+ tx(x-w/2+(o.left?16:w/2),y+(sub?-4:8),title,{'text-anchor':o.left?'start':'middle','font-size':o.fs||22,'font-weight':700},g);
+ if(sub)tx(x-w/2+(o.left?16:w/2),y+20,sub,{'text-anchor':o.left?'start':'middle','font-size':15,style:'fill:#8a93b0'},g);
+ const badge=tx(x+w/2-20,y+8,'',{'text-anchor':'middle','font-size':22,'font-weight':800},g);
+ const it=Object.assign({g,r,badge,x,y,w,h},o);items.push(it);return it}
+// center
+const req=box(925,124,560,60,'User Requirement','Build a GPU compute forward trading system (NEXUM)',{a:0.2,stroke:C.blue});
+const sup=box(925,222,640,70,'Super Agent (Main Session)','Understand · Plan · Decompose · Delegate · Coordinate · Integrate',{a:0.9,stroke:C.purple,fill:'#24194a',fs:26});
+const CX=[503,784,1065,1346,503,784,1065,1346],CW=268,HY=[318,318,318,318,640,640,640,640];
+const heads=[['1','Specification &','Requirements'],['2','Architecture &','Design'],['3','Code Generation','& Implementation'],['4','Testing &','Quality Assurance'],
+ ['5','Code Review','& Security'],['6','Deployment &','Infrastructure'],['7','Operations &','Monitoring'],['8','Maintenance &','Migration']];
+const ST=[1.5,5.5,11.0,14.5,19.0,25.0,29.5,33.0];
+C.col=C.col.concat(['#e0566b','#2fb3a3','#d9a03f','#c97be0']);
+const H=heads.map((h,i)=>{const y=HY[i];const it=box(CX[i],y,CW,58,'','',{a:ST[i],stroke:C.col[i],fill:'#121a33'});
+ tx(CX[i]-CW/2+52,y-4,h[1],{'font-size':19,'font-weight':700},it.g);tx(CX[i]-CW/2+52,y+19,h[2],{'font-size':19,'font-weight':700},it.g);
+ el('circle',{cx:CX[i]-CW/2+26,cy:y,r:15,fill:C.col[i]},it.g);tx(CX[i]-CW/2+26,y+7,h[0],{'text-anchor':'middle','font-size':19,'font-weight':800},it.g);return it});
+const cards=[
+ [0,'Requirements Analysis',2.0,3.4],[0,'Independent Reviewer',3.4,4.4],[0,'R7 Approval · person',4.4,5.2],
+ [1,'FIX / Venue Specialist',6.0,8.6],[1,'Domain / Risk Specialist',6.0,8.7],[1,'Platform Specialist',6.0,8.8],[1,'QA Specialist',6.0,8.9],
+ [1,'Lead Architect',9.0,9.9],[1,'Integration Reviewer',9.9,10.8],
+ [2,'A01 Implementation',11.4,12.8],[2,'A01 End-to-End Test',12.8,13.6],
+ [3,'Desk Implementation Lead',15.0,99],[3,'Runtime Integration Dev',15.0,99],[3,'Independent FIX QA',15.0,99],[3,'Independent QA Lead',15.0,99],
+ [4,'Reviewer agent (read-only)',19.4,21.0],[4,'Finding: FIX injection',21.0,23.4,1],[4,'Coder fix + QA re-test',21.8,23.4],[4,'Re-review: APPROVE',23.4,24.5],
+ [5,'Person at the merge gate',25.4,26.4],[5,'Deploy agent: merge, restart',26.4,28.0],[5,'Live: 12/12 FIX checks',28.0,28.8],
+ [6,'Ops agent: health report',29.9,31.4],[6,'Flags unacked venue orders',31.4,32.2],[6,'Watchdog: stalls cut off',32.2,32.9],
+ [7,'Rule change: B300 · OSA',33.4,34.0],[7,'Maintainer: impact & plan',34.0,35.4],[7,'Regression + review',35.4,36.6],[7,'Released in < 10 min',36.6,37.3]];
+const count=[0,0,0,0,0,0,0,0];
+const C2=cards.map(c=>{const [col,t,a,d,bad]=c;const y=HY[col]+50+count[col]++*36;
+ const it=box(CX[col],y,CW-14,31,t,'',{a,run:a+0.25,done:d,left:true,fs:15.5,col});if(bad){it.bad=a+0.2;it.fixed=23.4}return it});
+const row2=el('g',{opacity:0});tx(925,592,'Stages 5–8 · from our Compute Desk factory run today',{'text-anchor':'middle','font-size':18,'font-weight':700,style:'fill:#e0af68'},row2);
+// edges
+const edges=el('g',{});const EP={};
+function path(id,d){EP[id]=el('path',{d,stroke:C.line,'stroke-width':2.5,fill:'none',opacity:0},edges);return EP[id]}
+path('req',`M925,160 L925,189`);
+CX.forEach((x,i)=>path('h'+i,i<4?`M925,263 C925,280 ${x},270 ${x},289`:`M925,263 C925,280 360,280 360,420 L360,${HY[i]-42} C360,${HY[i]-34} ${x},${HY[i]-46} ${x},${HY[i]-29}`));
+C2.forEach((c,i)=>path('c'+i,`M${c.x-c.w/2-6},${HY[c.col]+29} L${c.x-c.w/2-6},${c.y} L${c.x-c.w/2},${c.y}`));
+edges.parentNode.insertBefore(edges,svg.firstChild.nextSibling);
+// timeline (left panel, vertical)
+const TL=[['Project start',0.5],['1 Requirements',5.2],['2 Architecture & design',10.8],['3 Coding & E2E test',13.6],['4 Testing & QA',18.5],['5 Code review',24.5],['6 Deployment',28.8],['7 Operations',32.9],['8 Maintenance',37.3]];
+const tlG=el('g',{});const TLX=()=>52,TLY0=470,TLY=i=>TLY0+i*44;
+el('line',{x1:52,y1:TLY(0),x2:52,y2:TLY(8),stroke:C.line,'stroke-width':3},tlG);
+const tlFill=el('line',{x1:52,y1:TLY(0),x2:52,y2:TLY(0),stroke:C.green,'stroke-width':4},tlG);
+tx(40,TLY0-30,'Execution timeline',{'font-size':19,'font-weight':700},tlG);
+const TLN=TL.map((d,i)=>{const c=el('circle',{cx:52,cy:TLY(i),r:10,fill:'#0b0d16',stroke:C.line,'stroke-width':3},tlG);tx(74,TLY(i)+6,d[0],{'font-size':16},tlG);return c});
+// framework bar
+const FW=[['Memory','context & knowledge'],['Watchdog','execution monitoring'],['Recovery','session & task'],['Journal','execution log'],['Replay','rerun & debug'],['Trace','end-to-end visibility']];
+const fwG=el('g',{});tx(925,838,'Shared framework & runtime (Tantalum)',{'text-anchor':'middle','font-size':19,'font-weight':700},fwG);
+const FB=FW.map((f,i)=>{const x=440+i*194;const g=el('g',{opacity:.3},fwG);el('rect',{x:x-90,y:850,width:180,height:56,rx:10,fill:C.box,stroke:C.blue,'stroke-width':2},g);
+ tx(x,874,f[0],{'text-anchor':'middle','font-size':20,'font-weight':700},g);tx(x,895,f[1],{'text-anchor':'middle','font-size':13,style:'fill:#8a93b0'},g);return g});
+// right: session tree
+const trG=el('g',{});el('rect',{x:1530,y:100,width:370,height:800,rx:14,fill:'#0f1530',stroke:C.line,'stroke-width':2},trG);
+tx(1550,135,'Session & sub-session tree',{'font-size':21,'font-weight':700},trG);
+const tree=[[0,'Main Session (Super Agent)',0.9],[1,'S1 Specification & Requirements',1.5],[2,'t1 Requirements Analysis',2.0,3.4],[2,'t2 Independent Review',3.4,4.4],[2,'t3 R7 Approval',4.4,5.2],
+ [1,'S2 Architecture & Design',5.5],[2,'t271-0..3 four specialists',6.0,8.9],[2,'t334-0 Lead Architect',9.0,9.9],[2,'t375-0 Integration Reviewer',9.9,10.8],
+ [1,'S3 Code Generation',11.0],[2,'t492-0 A01 Implementation',11.4,12.8],[1,'S4 Testing & QA',14.5],[2,'t562-0..3 four builders/testers',15.0,99],
+ [1,'S5 Code Review (Compute Desk)',19.0],[2,'desk-reviewer',19.4,21.0],[2,'desk-coder fix · desk-qa',21.8,23.4],
+ [1,'S6 Deployment',25.0],[2,'desk-deploy',26.4,28.0],[1,'S7 Operations',29.5],[2,'desk-ops',29.9,31.4],[1,'S8 Maintenance',33.0],[2,'desk-maintainer',34.0,35.4]];
+const TR=tree.map((n,i)=>{const y=168+i*31;const g=el('g',{opacity:0},trG);const x=1552+n[0]*22;
+ el('rect',{x:x,y:y-9,width:10,height:10,rx:2,fill:n[0]===0?C.purple:n[0]===1?(C.col[ST.indexOf(n[2])]||C.blue):'#5d6b94'},g);
+ tx(x+18,y+1,n[1],{'font-size':n[0]<2?16:14.5,'font-weight':n[0]<2?700:400},g);const st=el('circle',{cx:1878,cy:y-4,r:6,fill:'none','stroke-width':2.5,stroke:C.line},g);return {g,st,a:n[2],d:n[3]}});
+// left: artifacts
+const lfG=el('g',{});el('rect',{x:20,y:100,width:330,height:800,rx:14,fill:'#0f1530',stroke:C.line,'stroke-width':2},lfG);
+tx(40,135,'Key artifacts (created)',{'font-size':21,'font-weight':700},lfG);
+const AR=[['01-requirements.md',3.4],['01-architecture.md',9.9],['07-integration-review.md',10.8],['A01-test-report.md',13.6],['review: Text58 fix',23.4],['docs/deployments.md',28.8],['docs/ops/health.md',32.2]].map((a,i)=>{const g=el('g',{opacity:0},lfG);
+ el('rect',{x:42,y:155+i*38,width:18,height:24,rx:3,fill:'none',stroke:C.dim,'stroke-width':2},g);tx(70,173+i*38,a[0],{'font-size':17},g);return {g,a:a[1]}});
+svg.appendChild(tlG);
+// dots
+const dotG=el('g',{});const DOT=[];
+function dot(p,t0,dur,col,rev){DOT.push({p,t0,dur,col,rev,c:el('circle',{r:8,fill:col,opacity:0},dotG)})}
+dot(EP.req,0.9,0.7,C.blue);
+ST.forEach((s,i)=>dot(EP['h'+i],s-0.2,0.6,C.col[i]));
+C2.forEach((c,i)=>{dot(EP['c'+i],c.a-0.25,0.35,C.amber);if(c.done<50)dot(EP['c'+i],c.done,0.4,C.green,1);if(c.bad)dot(EP['c'+i],c.bad,0.6,C.red,1)});
+// journal drops
+const drops=[];C2.forEach(c=>{[c.a+0.3,c.done].forEach(t=>{if(t<50)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.blue,opacity:0},dotG)})})});
+// continuous running stage 4: periodic dots
+for(let k=0;k<6;k++)C2.slice(11,15).forEach((c,j)=>{const t=15+k*0.6+j*0.15;if(t<19)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.amber,opacity:0},dotG)})});
+const subs=[[0,'A requirement comes in. The super agent plans it and splits it into stages.'],[1.5,'Stage 1: a requirements subagent and an independent reviewer. A person approves.'],
+ [5.5,'Stage 2: four design subagents at once, then a lead architect and a reviewer.'],[11.0,'Stage 3: an implementation subagent writes the code. The end-to-end test passes.'],
+ [14.5,'Stage 4: four more subagents build and test in parallel.'],[18.5,'Stage 5, code review (our Compute Desk run): a read-only reviewer finds a FIX injection.'],
+ [21.8,'The fix goes back to a coder, QA re-tests, and the reviewer approves.'],[25.0,'Stage 6, deployment: a person approves the merge; the deploy agent ships it, 12/12 FIX checks.'],
+ [29.5,'Stage 7, operations: an ops agent checks health and flags orders the venue never answered.'],[33.0,'Stage 8, maintenance: the exchange changes a rule. Planned, coded, tested, released in under ten minutes.'],
+ [37.5,'Every subagent is its own session. Journal, replay, watchdog and trace underneath.']];
+window.T=40;
+window.render=function(t){
+ items.forEach(it=>{it.g.setAttribute('opacity',clamp(seg(t,it.a,it.a+.35)));let st='idle';
+  if(it.run!==undefined){if(t>=it.done)st='done';else if(t>=it.run)st='run'}
+  if(it.bad!==undefined&&t>=it.bad)st=t>=it.fixed?'done':'bad';
+  const pulse=0.5+0.5*Math.sin(t*8);
+  if(st==='run'){it.r.setAttribute('stroke',C.amber);it.r.setAttribute('stroke-width',2.5+2*pulse);it.badge.textContent='●';it.badge.setAttribute('style','fill:'+C.amber+';opacity:'+(0.4+0.6*pulse))}
+  else if(st==='done'){it.r.setAttribute('stroke',C.green);it.r.setAttribute('stroke-width',2.5);it.badge.textContent='✓';it.badge.setAttribute('style','fill:'+C.green)}
+  else if(st==='bad'){it.r.setAttribute('stroke',C.red);it.r.setAttribute('stroke-width',3.5);it.badge.textContent='!';it.badge.setAttribute('style','fill:'+C.red)}
+  else if(it.run!==undefined){it.r.setAttribute('stroke',C.line)}
+  if(it.col!==undefined&&it.sub2){/* subtitle text under title */}
+ });
+ H.forEach((h,i)=>{const on=t>=ST[i];h.r.setAttribute('stroke-width',on?3.5:2.5);
+  const allDone=C2.filter(c=>c.col===i).every(c=>t>=c.done);h.badge.textContent=allDone&&on?'✓':(on?'●':'');h.badge.setAttribute('style','fill:'+(allDone?C.green:C.amber))});
+ for(const k in EP){let a=k==='req'?0.9:k[0]==='h'?ST[+k.slice(1)]-0.2:C2[+k.slice(1)].a-0.25;EP[k].setAttribute('opacity',clamp(seg(t,a,a+.3)))}
+ DOT.forEach(d=>{const on=t>=d.t0&&t<=d.t0+d.dur;d.c.setAttribute('opacity',on?1:0);if(on){const L=d.p.getTotalLength(),v=ease(seg(t,d.t0,d.t0+d.dur));const pt=d.p.getPointAtLength(L*(d.rev?1-v:v));d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y)}});
+ const JX=440+3*194,JY=850;drops.forEach(d=>{const on=t>=d.t&&t<=d.t+0.7;d.c.setAttribute('opacity',on?0.85:0);if(on){const v=ease(seg(t,d.t,d.t+0.7));d.c.setAttribute('cx',d.x+(JX-d.x)*v);d.c.setAttribute('cy',d.y+(JY-d.y)*v)}});
+ FB.forEach((g,i)=>{const on=i===3?t>1:t>37.5+[0,0.4,0.8,0,1.2,1.6][i];g.setAttribute('opacity',on?1:0.3)});
+ TR.forEach(n=>{n.g.setAttribute('opacity',clamp(seg(t,n.a,n.a+.3)));if(n.d){const done=t>=n.d,run=t>=n.a&&!done;n.st.setAttribute('stroke',done?C.green:run?C.amber:C.line);n.st.setAttribute('fill',done?C.green:'none')}});
+ AR.forEach(a=>a.g.setAttribute('opacity',clamp(seg(t,a.a,a.a+.3))));
+ TL.forEach((d,i)=>{const on=t>=d[1];TLN[i].setAttribute('stroke',on?C.green:C.line);TLN[i].setAttribute('fill',on?C.green:'#0b0d16')});
+ const nx=TL.findIndex(d=>t<d[1]);let y2;if(nx<0)y2=TLY(8);else if(nx===0)y2=TLY(0);else y2=TLY(nx-1)+(TLY(nx)-TLY(nx-1))*seg(t,TL[nx-1][1],TL[nx][1]);tlFill.setAttribute('y2',y2);
+ row2.setAttribute('opacity',clamp(seg(t,18.5,19)));
+ let s='';subs.forEach(([a,x])=>{if(t>=a)s=x});document.getElementById('sub').textContent=s;
+};
+render(0);
+</script>

@@ -20,49 +20,19 @@
   "seconds": 2,
   "image": "evidence/2026-12-05T05-14-55-317Z.png",
   "chip": "TANTALUM",
-  "sub": "Built today by Tantalum, our own agent runtime. Not a wrapper around someone else's agent."
+  "sub": "Built by Tantalum: our own AI software factory, not a wrapper around someone else's agent"
  },
  {
-  "seconds": 22,
+  "seconds": 40,
   "anim": true,
   "sub": "(animated flow)",
   "chip": "HOW TANTALUM WORKS"
  },
  {
-  "seconds": 3,
-  "html": "<div class='code'># Maintenance: list B300 and the Osaka region,\n#              retire MI300X for new quarters\n- New GPU model B300 is tradable.\n- New delivery region OSA (Osaka) is deliverable.\n- MI300X no longer listed after 2027Q2.\nAll existing conformance checks must stay green.</div>",
-  "chip": "8 REQUIREMENT CHANGE",
-  "sub": "Then the requirements changed: add B300 and Osaka, delist MI300X"
- },
- {
-  "seconds": 3,
-  "image": "evidence/sub-t800-0-end.png",
-  "chip": "8 MAINTAIN \u00b7 subagent",
-  "sub": "Impact, plan, code, regression, review, release: under 10 minutes"
- },
- {
-  "seconds": 5,
+  "seconds": 4,
   "image": "run/video/team/c-design4.png",
-  "chip": "TEAMMATE'S LAPTOP \u00b7 4 DESIGN SUBAGENTS IN PARALLEL",
-  "sub": "Same factory on my teammate's laptop: four specialist subagents design at once"
- },
- {
-  "seconds": 3,
-  "image": "run/video/team/c-reviewer-traj.png",
-  "chip": "INDEPENDENT REVIEWER \u00b7 TRAJECTORY",
-  "sub": "An independent reviewer agent checks all six design docs. Every turn is on the timeline."
- },
- {
-  "seconds": 5,
-  "image": "run/video/team/c-req.png",
-  "chip": "3 CODE \u00b7 4 SUBAGENTS + NEW REQUIREMENT",
-  "sub": "Four agents build in parallel. A new requirement arrives mid-build."
- },
- {
-  "seconds": 3,
-  "image": "run/video/team/c-queued.png",
-  "chip": "SUPERAGENT",
-  "sub": "The router queues it alongside. None of the four running tasks stops."
+  "chip": "SAME WORKFLOW \u00b7 ANOTHER PROJECT",
+  "sub": "The same Tantalum workflow on another project: four specialist subagents at once"
  },
  {
   "seconds": 3,

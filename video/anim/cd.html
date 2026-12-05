@@ -1,0 +1,150 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 30%,#141a33 0%,#0b0d16 70%);color:#e8eaf0;font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;overflow:hidden}
+.sub{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;padding:0 90px;text-align:center;font-size:40px;font-weight:600;line-height:1.2;background:#0b0d12}
+.chip{position:absolute;top:18px;left:24px;background:#e0af68;color:#0b0d12;font-weight:700;font-size:22px;padding:5px 14px;border-radius:8px}
+svg{position:absolute;left:0;top:0}
+text{font-family:-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#e8eaf0}
+</style>
+<svg width="1920" height="930" id="svg"></svg>
+<div class="chip">HOW TANTALUM WORKS</div>
+<div class="sub" id="sub"></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('svg');
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const tx=(x,y,s,a,p)=>{const e=el('text',Object.assign({x,y},a),p);e.textContent=s;return e};
+const C={blue:'#5b8def',purple:'#9b7bff',green:'#3fcf7f',amber:'#f0b45b',red:'#f7768e',line:'#33406a',box:'#121a33',dim:'#8a93b0',
+ col:['#2f9e6b','#4a7bd8','#9b6bd8','#3a8ee0']};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>clamp((t-a)/(b-a)),ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+tx(960,46,'Tantalum – Compute Desk Execution Map',{'text-anchor':'middle','font-size':34,'font-weight':800});
+tx(960,76,'From the factory\'s journal, Tokyo, 2026-12-05',{'text-anchor':'middle','font-size':19,fill:C.dim,style:'fill:#8a93b0'});
+const items=[];  // generic animated items {g,a,run,done,rect,col}
+function box(x,y,w,h,title,sub,o){const g=el('g',{opacity:0});const r=el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:12,fill:o.fill||C.box,stroke:o.stroke||C.line,'stroke-width':2.5},g);
+ tx(x-w/2+(o.left?16:w/2),y+(sub?-4:8),title,{'text-anchor':o.left?'start':'middle','font-size':o.fs||22,'font-weight':700},g);
+ if(sub)tx(x-w/2+(o.left?16:w/2),y+20,sub,{'text-anchor':o.left?'start':'middle','font-size':15,style:'fill:#8a93b0'},g);
+ const badge=tx(x+w/2-20,y+8,'',{'text-anchor':'middle','font-size':22,'font-weight':800},g);
+ const it=Object.assign({g,r,badge,x,y,w,h},o);items.push(it);return it}
+// center
+const req=box(925,124,560,60,'User Requirement','Issue #1: check GPU-hour forward contracts before they reach the market',{a:0.2,stroke:C.blue});
+const sup=box(925,222,640,70,'Super Agent (Main Session)','Understand · Plan · Decompose · Delegate · Coordinate · Integrate',{a:0.9,stroke:C.purple,fill:'#24194a',fs:26});
+const CX=[503,784,1065,1346,503,784,1065,1346],CW=268,HY=[318,318,318,318,640,640,640,640];
+const heads=[['1','Specification &','Requirements'],['2','Architecture &','Design'],['3','Code Generation','& Implementation'],['4','Testing &','Quality Assurance'],
+ ['5','Code Review','& Security'],['6','Deployment','& Release'],['7','Operations &','Monitoring'],['8','Market change','& Maintenance']];
+const ST=[1.5,5.6,9.8,13.6,17.2,21.4,24.4,26.9];
+C.col=C.col.concat(['#e0566b','#2fb3a3','#d9a03f','#c97be0']);
+const H=heads.map((h,i)=>{const y=HY[i];const it=box(CX[i],y,CW,58,'','',{a:ST[i],stroke:C.col[i],fill:'#121a33'});
+ tx(CX[i]-CW/2+52,y-4,h[1],{'font-size':19,'font-weight':700},it.g);tx(CX[i]-CW/2+52,y+19,h[2],{'font-size':19,'font-weight':700},it.g);
+ el('circle',{cx:CX[i]-CW/2+26,cy:y,r:15,fill:C.col[i]},it.g);tx(CX[i]-CW/2+26,y+7,h[0],{'text-anchor':'middle','font-size':19,'font-weight':800},it.g);return it});
+const cards=[
+ [0,'Spec subagent',2.0,3.4],[0,'10 contract rules',3.4,4.0],[0,'2 more specs in parallel',4.0,5.2],
+ [1,'Architect subagent',6.0,7.6],[1,'Gate on the fund session',7.6,8.4],[1,'2 designs in parallel',8.4,9.6],
+ [2,'Coder subagent',10.2,11.6],[2,'Unit tests',11.6,12.2],[2,'2 coders · 2 worktrees',12.2,13.4],
+ [3,'QA subagent',14.0,14.6],[3,'Human-written FIX tests',14.6,15.2],[3,'4/12 → 10/10',15.2,16.0],[3,'Headed browser demo',16.0,16.8],
+ [4,'Reviewer (read-only)',17.6,18.6],[4,'Finding: FIX injection',18.6,20.4,1],[4,'Fix + re-test',19.4,20.4],[4,'Re-review: APPROVE',20.4,21.2],
+ [5,'Person at the merge gate',21.8,22.6],[5,'Deploy subagent',22.6,23.6],[5,'Live: 12/12 FIX checks',23.6,24.2],
+ [6,'Ops subagent: health',24.8,25.6],[6,'Flags unanswered orders',25.6,26.2],[6,'Watchdog on every stream',26.2,26.8],
+ [7,'MI300X delisted',27.2,27.6],[7,'B300 · Osaka listed',27.6,28.0],[7,'Maintainer: impact, code',28.0,28.8],[7,'Live in < 10 minutes',28.8,29.4]];
+const count=[0,0,0,0,0,0,0,0];
+const C2=cards.map(c=>{const [col,t,a,d,bad]=c;const y=HY[col]+50+count[col]++*36;
+ const it=box(CX[col],y,CW-14,31,t,'',{a,run:a+0.25,done:d,left:true,fs:15.5,col});if(bad){it.bad=a+0.2;it.fixed=20.4}return it});
+const row2=el('g',{opacity:0});tx(925,592,'',{'text-anchor':'middle','font-size':18,'font-weight':700,style:'fill:#e0af68'},row2);
+// edges
+const edges=el('g',{});const EP={};
+function path(id,d){EP[id]=el('path',{d,stroke:C.line,'stroke-width':2.5,fill:'none',opacity:0},edges);return EP[id]}
+path('req',`M925,160 L925,189`);
+CX.forEach((x,i)=>path('h'+i,i<4?`M925,263 C925,280 ${x},270 ${x},289`:`M925,263 C925,280 360,280 360,420 L360,${HY[i]-42} C360,${HY[i]-34} ${x},${HY[i]-46} ${x},${HY[i]-29}`));
+C2.forEach((c,i)=>path('c'+i,`M${c.x-c.w/2-6},${HY[c.col]+29} L${c.x-c.w/2-6},${c.y} L${c.x-c.w/2},${c.y}`));
+edges.parentNode.insertBefore(edges,svg.firstChild.nextSibling);
+// timeline (left panel, vertical)
+const TL=[['14:11 issue #1 in',0.5],['15:06 first release',24.2],['15:16 ops report',26.8],['15:20 rule change live',29.4],['16:55 2 features live',29.4],['18:09 user request live',29.6]];
+const tlG=el('g',{});const TLX=()=>52,TLY0=470,TLY=i=>TLY0+i*44;
+el('line',{x1:52,y1:TLY(0),x2:52,y2:TLY(5),stroke:C.line,'stroke-width':3},tlG);
+const tlFill=el('line',{x1:52,y1:TLY(0),x2:52,y2:TLY(0),stroke:C.green,'stroke-width':4},tlG);
+tx(40,TLY0-30,'Execution timeline',{'font-size':19,'font-weight':700},tlG);
+const TLN=TL.map((d,i)=>{const c=el('circle',{cx:52,cy:TLY(i),r:10,fill:'#0b0d16',stroke:C.line,'stroke-width':3},tlG);tx(74,TLY(i)+6,d[0],{'font-size':16},tlG);return c});
+// framework bar
+const FW=[['Memory','context & knowledge'],['Watchdog','execution monitoring'],['Recovery','session & task'],['Journal','execution log'],['Replay','rerun & debug'],['Trace','end-to-end visibility']];
+const fwG=el('g',{});tx(925,838,'Shared framework & runtime (Tantalum)',{'text-anchor':'middle','font-size':19,'font-weight':700},fwG);
+const FB=FW.map((f,i)=>{const x=440+i*194;const g=el('g',{opacity:.3},fwG);el('rect',{x:x-90,y:850,width:180,height:56,rx:10,fill:C.box,stroke:C.blue,'stroke-width':2},g);
+ tx(x,874,f[0],{'text-anchor':'middle','font-size':20,'font-weight':700},g);tx(x,895,f[1],{'text-anchor':'middle','font-size':13,style:'fill:#8a93b0'},g);return g});
+// right: session tree
+const trG=el('g',{});el('rect',{x:1530,y:100,width:370,height:800,rx:14,fill:'#0f1530',stroke:C.line,'stroke-width':2},trG);
+tx(1550,135,'Sessions (each one you can open)',{'font-size':21,'font-weight':700},trG);
+const tree=[[0,'Router (super agent)',0.9],[1,'1 desk-spec',1.5,5.2],[1,'2 desk-architect',5.6,9.6],[1,'3 desk-coder',9.8,13.4],[1,'4 desk-qa',13.6,16.8],[1,'5 desk-reviewer',17.2,21.2],
+ [2,'desk-coder (fix round)',19.4,20.4],[2,'desk-qa (re-test)',19.9,20.4],[1,'6 desk-deploy',21.4,24.2],[1,'7 desk-ops',24.4,26.8],[1,'8 desk-maintainer',26.9,29.4],
+ [1,'parallel round',4.0,16.8],[2,'2 × desk-spec',4.0,5.2],[2,'2 × desk-architect',8.4,9.6],[2,'2 × desk-coder',12.2,13.4],[2,'2 × desk-reviewer',17.6,21.2],
+ [1,'issue #6 (user request)',29.4,29.9],[2,'desk-coder · desk-qa · desk-reviewer',29.5,29.9]];
+const TR=tree.map((n,i)=>{const y=168+i*31;const g=el('g',{opacity:0},trG);const x=1552+n[0]*22;
+ el('rect',{x:x,y:y-9,width:10,height:10,rx:2,fill:n[0]===0?C.purple:n[0]===1?(C.col[ST.indexOf(n[2])]||C.blue):'#5d6b94'},g);
+ tx(x+18,y+1,n[1],{'font-size':n[0]<2?16:14.5,'font-weight':n[0]<2?700:400},g);const st=el('circle',{cx:1878,cy:y-4,r:6,fill:'none','stroke-width':2.5,stroke:C.line},g);return {g,st,a:n[2],d:n[3]}});
+// left: artifacts
+const lfG=el('g',{});el('rect',{x:20,y:100,width:330,height:800,rx:14,fill:'#0f1530',stroke:C.line,'stroke-width':2},lfG);
+tx(40,135,'Key artifacts (created)',{'font-size':21,'font-weight':700},lfG);
+const AR=[['specs/contract-gate.md',3.4],['design/contract-gate.md',7.6],['ContractValidator.java',11.6],['qa: 10/10 contract checks',16.0],['fix: Text58Safe',20.4],['docs/deployments.md',24.2],['docs/ops/health.md',25.6]].map((a,i)=>{const g=el('g',{opacity:0},lfG);
+ el('rect',{x:42,y:155+i*38,width:18,height:24,rx:3,fill:'none',stroke:C.dim,'stroke-width':2},g);tx(70,173+i*38,a[0],{'font-size':17},g);return {g,a:a[1]}});
+svg.appendChild(tlG);
+// dots
+const dotG=el('g',{});const DOT=[];
+function dot(p,t0,dur,col,rev){DOT.push({p,t0,dur,col,rev,c:el('circle',{r:8,fill:col,opacity:0},dotG)})}
+dot(EP.req,0.9,0.7,C.blue);
+ST.forEach((s,i)=>dot(EP['h'+i],s-0.2,0.6,C.col[i]));
+C2.forEach((c,i)=>{dot(EP['c'+i],c.a-0.25,0.35,C.amber);if(c.done<50)dot(EP['c'+i],c.done,0.4,C.green,1);if(c.bad)dot(EP['c'+i],c.bad,0.6,C.red,1)});
+// journal drops
+const drops=[];C2.forEach(c=>{[c.a+0.3,c.done].forEach(t=>{if(t<50)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.blue,opacity:0},dotG)})})});
+// continuous running stage 4: periodic dots
+for(let k=0;k<0;k++)C2.slice(11,15).forEach((c,j)=>{const t=15+k*0.6+j*0.15;if(t<19)drops.push({t,x:c.x,y:c.y,c:el('circle',{r:5,fill:C.amber,opacity:0},dotG)})});
+const subs=[[0,'A requirement comes in. The router agent plans it and opens a subagent for each stage.'],[1.5,'Requirements: a spec subagent turns the issue into 10 testable rules.'],
+ [5.6,'Design and code: architect and coder subagents, two features in parallel.'],[13.6,'Testing: QA runs FIX tests that people wrote first. 4 of 12 became 10 of 10.'],
+ [17.2,'Code review: a read-only reviewer catches a real FIX injection. Fixed and re-tested.'],[21.4,'Deployment: a person approves the merge. Live with 12 of 12 FIX checks.'],
+ [24.4,'Operations: an ops subagent reports health and flags orders the market never answered.'],[26.9,'Then the market changes: MI300X delisted, B300 and Osaka listed. Live again in under ten minutes.'],
+ [30.0,'Underneath: an event-driven core. Agents wake on events; every step is journaled.'],[35.0,'Crash-safe, replayable, auditable, and it runs on any model.']];
+
+// ---- event-driven core scene ----
+const ev=el('g',{opacity:0});
+el('rect',{x:362,y:96,width:1150,height:730,rx:16,fill:'#0b1024'},ev);
+tx(937,150,'Tantalum core: event-driven',{'text-anchor':'middle','font-size':32,'font-weight':800},ev);
+const SRC=['User message','Task result','Approval','Timer','Outside message'];
+const sy=i=>230+i*78;
+SRC.forEach((n,i)=>{el('rect',{x:400,y:sy(i)-26,width:220,height:52,rx:10,fill:C.box,stroke:C.blue,'stroke-width':2},ev);tx(510,sy(i)+7,n,{'text-anchor':'middle','font-size':19,'font-weight':600},ev)});
+const bx=(x,y,w,t,s2,col)=>{el('rect',{x:x-w/2,y:y-44,width:w,height:88,rx:14,fill:C.box,stroke:col,'stroke-width':3},ev);tx(x,y-4,t,{'text-anchor':'middle','font-size':24,'font-weight':800},ev);tx(x,y+24,s2,{'text-anchor':'middle','font-size':16,style:'fill:#8a93b0'},ev)};
+bx(800,386,220,'Event queue','nothing polls',C.purple);bx(1070,386,220,'Agent turn','any model',C.amber);bx(1340,386,220,'Journal','append-only record',C.green);
+const evP=[];SRC.forEach((n,i)=>evP.push(el('path',{d:`M620,${sy(i)} C660,${sy(i)} 650,386 690,386`,stroke:C.line,'stroke-width':2.5,fill:'none'},ev)));
+const pQA=el('path',{d:'M910,386 L960,386',stroke:C.line,'stroke-width':3,fill:'none'},ev),pAJ=el('path',{d:'M1180,386 L1230,386',stroke:C.line,'stroke-width':3,fill:'none'},ev);
+const pLoop=el('path',{d:'M1340,430 C1340,520 800,520 800,430',stroke:C.green,'stroke-width':2.5,fill:'none','stroke-dasharray':'8 6'},ev);
+tx(1070,512,'restart → resume · replay any turn',{'text-anchor':'middle','font-size':17,style:'fill:#3fcf7f'},ev);
+const BEN=['Nothing polls: idle agents cost nothing while they wait.','Crash-safe: after a restart, work resumes from the journal.','Auditable: every model call, command and approval is a record you can replay.'];
+BEN.forEach((b,i)=>{const g=el('g',{opacity:0},ev);el('circle',{cx:430,cy:620+i*52,r:7,fill:C.green},g);tx(450,627+i*52,b,{'font-size':23,'font-weight':600},g);BEN[i]=g});
+const evDots=[];for(let k=0;k<14;k++){evDots.push({p:evP[k%5],t:30.6+k*0.55,d:0.6,c:el('circle',{r:8,fill:C.blue,opacity:0},ev)});
+ evDots.push({p:pQA,t:31.2+k*0.55,d:0.25,c:el('circle',{r:8,fill:C.purple,opacity:0},ev)});evDots.push({p:pAJ,t:31.5+k*0.55,d:0.25,c:el('circle',{r:8,fill:C.amber,opacity:0},ev)})}
+evDots.push({p:pLoop,t:36.5,d:1.2,c:el('circle',{r:8,fill:C.green,opacity:0},ev),rev:1});evDots.push({p:pLoop,t:38.2,d:1.2,c:el('circle',{r:8,fill:C.green,opacity:0},ev),rev:1});
+function renderEv(t){ev.setAttribute('opacity',clamp(seg(t,30,30.6)));
+ evDots.forEach(d=>{const on=t>=d.t&&t<=d.t+d.d;d.c.setAttribute('opacity',on?1:0);if(on){const L=d.p.getTotalLength(),v=seg(t,d.t,d.t+d.d);const pt=d.p.getPointAtLength(L*(d.rev?1-v:v));d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y)}});
+ BEN.forEach((g,i)=>g.setAttribute('opacity',clamp(seg(t,33+i*1.4,33.5+i*1.4))))}
+window.T=40;
+window.render=function(t){
+ items.forEach(it=>{it.g.setAttribute('opacity',clamp(seg(t,it.a,it.a+.35)));let st='idle';
+  if(it.run!==undefined){if(t>=it.done)st='done';else if(t>=it.run)st='run'}
+  if(it.bad!==undefined&&t>=it.bad)st=t>=it.fixed?'done':'bad';
+  const pulse=0.5+0.5*Math.sin(t*8);
+  if(st==='run'){it.r.setAttribute('stroke',C.amber);it.r.setAttribute('stroke-width',2.5+2*pulse);it.badge.textContent='●';it.badge.setAttribute('style','fill:'+C.amber+';opacity:'+(0.4+0.6*pulse))}
+  else if(st==='done'){it.r.setAttribute('stroke',C.green);it.r.setAttribute('stroke-width',2.5);it.badge.textContent='✓';it.badge.setAttribute('style','fill:'+C.green)}
+  else if(st==='bad'){it.r.setAttribute('stroke',C.red);it.r.setAttribute('stroke-width',3.5);it.badge.textContent='!';it.badge.setAttribute('style','fill:'+C.red)}
+  else if(it.run!==undefined){it.r.setAttribute('stroke',C.line)}
+  if(it.col!==undefined&&it.sub2){/* subtitle text under title */}
+ });
+ H.forEach((h,i)=>{const on=t>=ST[i];h.r.setAttribute('stroke-width',on?3.5:2.5);
+  const allDone=C2.filter(c=>c.col===i).every(c=>t>=c.done);h.badge.textContent=allDone&&on?'✓':(on?'●':'');h.badge.setAttribute('style','fill:'+(allDone?C.green:C.amber))});
+ for(const k in EP){let a=k==='req'?0.9:k[0]==='h'?ST[+k.slice(1)]-0.2:C2[+k.slice(1)].a-0.25;EP[k].setAttribute('opacity',clamp(seg(t,a,a+.3)))}
+ DOT.forEach(d=>{const on=t>=d.t0&&t<=d.t0+d.dur;d.c.setAttribute('opacity',on?1:0);if(on){const L=d.p.getTotalLength(),v=ease(seg(t,d.t0,d.t0+d.dur));const pt=d.p.getPointAtLength(L*(d.rev?1-v:v));d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y)}});
+ const JX=440+3*194,JY=850;drops.forEach(d=>{const on=t>=d.t&&t<=d.t+0.7;d.c.setAttribute('opacity',on?0.85:0);if(on){const v=ease(seg(t,d.t,d.t+0.7));d.c.setAttribute('cx',d.x+(JX-d.x)*v);d.c.setAttribute('cy',d.y+(JY-d.y)*v)}});
+ FB.forEach((g,i)=>{const on=i===3?t>1:t>30+[0,0.4,0.8,0,1.2,1.6][i];g.setAttribute('opacity',on?1:0.3)});
+ TR.forEach(n=>{n.g.setAttribute('opacity',clamp(seg(t,n.a,n.a+.3)));if(n.d){const done=t>=n.d,run=t>=n.a&&!done;n.st.setAttribute('stroke',done?C.green:run?C.amber:C.line);n.st.setAttribute('fill',done?C.green:'none')}});
+ AR.forEach(a=>a.g.setAttribute('opacity',clamp(seg(t,a.a,a.a+.3))));
+ TL.forEach((d,i)=>{const on=t>=d[1];TLN[i].setAttribute('stroke',on?C.green:C.line);TLN[i].setAttribute('fill',on?C.green:'#0b0d16')});
+ const nx=TL.findIndex(d=>t<d[1]);let y2;if(nx<0)y2=TLY(5);else if(nx===0)y2=TLY(0);else y2=TLY(nx-1)+(TLY(nx)-TLY(nx-1))*seg(t,TL[nx-1][1],TL[nx][1]);tlFill.setAttribute('y2',y2);
+ row2.setAttribute('opacity',clamp(seg(t,18.5,19)));
+ renderEv(t);
+ let s='';subs.forEach(([a,x])=>{if(t>=a)s=x});document.getElementById('sub').textContent=s;
+};
+render(0);
+</script>

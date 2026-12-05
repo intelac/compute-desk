@@ -12,13 +12,14 @@ from pathlib import Path
 import probe
 from orders import Blotter, contracts, ticket
 from venue import Venue
+from stream import MessageStream
 
 HOST, PORT = '127.0.0.1', 8282
 AUTHORITY = f'{HOST}:{PORT}'
 ORIGIN = 'http://' + AUTHORITY
 STATIC = Path(__file__).resolve().parent
 ASSETS = {'/': ('index.html', 'text/html'), '/desk.css': ('desk.css', 'text/css'),
-          '/desk.js': ('desk.js', 'text/javascript')}
+          '/desk.js': ('desk.js', 'text/javascript'), '/stream.mjs': ('stream.mjs', 'text/javascript')}
 
 
 class Desk:
@@ -26,6 +27,7 @@ class Desk:
         self.request = request
         self.venue = Venue(request)
         self.blotter = Blotter()
+        self.stream = MessageStream()
         self.lock = threading.Lock()
         self.sessions = {}
         self.checked = 0
@@ -34,27 +36,33 @@ class Desk:
         self.warning = 'Connecting to fixprobe…'
 
     def poll(self):
+        # Captures use the local fixprobe host's epoch milliseconds. Take a lower
+        # bound on both traffic read times, not a cursor from the status call.
+        read_start_ms = time.time_ns() // 1_000_000
         sessions = {}
+        windows = {}
+        counts = {}
         warnings = []
         try:
             result = self.request('harness_status', {})
             sides = result.get('structuredContent', {}).get('sides')
             if not isinstance(sides, list):
                 raise probe.ProbeError('Missing probe status.')
-            count = None
             for row in sides:
                 if not isinstance(row, dict) or row.get('endpoint') not in ('client', 'market'):
                     continue
                 if type(row.get('loggedOn')) is bool:
                     sessions[row['endpoint']] = row['loggedOn']
-                if row['endpoint'] == 'market' and type(row.get('messages')) is int:
-                    count = row['messages']
+                if type(row.get('messages')) is int:
+                    counts[row['endpoint']] = row['messages']
+            count = counts.get('market')
             checked = time.monotonic()
             if sessions.get('market') is True:
                 if self.last_market_count is not None and count is not None and count < self.last_market_count:
                     self.venue.interrupt('Market counter reset: skipped retained traffic.')
                 self.last_market_count = count
-                self.venue.observe(probe.traffic(self.request, 'market'))
+                windows['market'] = probe.traffic(self.request, 'market')
+                self.venue.observe(windows['market'])
             else:
                 self.venue.interrupt('Market session went offline; retained orders are not replayed.')
         except probe.ProbeError as e:
@@ -62,13 +70,14 @@ class Desk:
             warnings.append(str(e))
         if sessions.get('client') is True:
             try:
-                client = probe.traffic(self.request, 'client')
+                windows['client'] = probe.traffic(self.request, 'client')
                 with self.lock:
-                    self.blotter.observe(client)
+                    self.blotter.observe(windows['client'])
             except probe.ProbeError as e:
                 # A broken blotter feed disables the ticket, not the market cursor.
                 warnings.append(str(e))
         with self.lock:
+            self.stream.observe(windows, counts, read_start_ms)
             self.sessions = sessions
             self.checked = checked if sessions else 0
             self.baselined = self.venue.previous is not None and not self.venue.reconciling and not warnings
@@ -84,7 +93,8 @@ class Desk:
             fresh = time.monotonic() - self.checked < 5
             sides = {k: self.sessions.get(k) if fresh else None for k in ('client', 'market')}
             return dict(sides=sides, ready=self.baselined and all(v is True for v in sides.values()),
-                        warning=self.warning, orders=self.blotter.newest(), pid=os.getpid())
+                        warning=self.warning, orders=self.blotter.newest(), messages=self.stream.newest(),
+                        pid=os.getpid())
 
 
 def local(headers, peer, mutation=False):

@@ -1,5 +1,6 @@
 // Live acceptance only. QA owns the shared process; every click sends a FIX order.
 import assert from 'node:assert/strict';
+import { assertInspectorLayout } from './desk_ui_layout.mjs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -27,6 +28,13 @@ try {
   page.setDefaultTimeout(15000);
   await page.goto('http://127.0.0.1:8282');
   await page.locator('#sessions[data-both="true"]').waitFor();
+  const client = page.getByRole('region', {name: 'Client (simulated fund FUNDX)', exact: true});
+  const broker = page.getByRole('region', {name: 'Broker desk view', exact: true});
+  await client.getByRole('heading', {name: 'Client (simulated fund FUNDX)', exact: true}).waitFor();
+  await client.locator('#ticket').waitFor();
+  await broker.getByRole('heading', {name: 'Broker desk view', exact: true}).waitFor();
+  await broker.getByRole('heading', {name: 'Fund blotter', exact: true}).waitFor();
+  await broker.getByRole('heading', {name: 'FIX message stream', exact: true}).waitFor();
   await pause(1000);
   const typed = async (name, value) => {
     const field = page.locator(`[name="${name}"]`);
@@ -60,6 +68,27 @@ try {
     assert.equal(await row.locator('.status').innerText(), expected);
     const text = await row.locator('.reason').innerText();
     if (reason) assert.ok(text.includes(reason), `missing ${reason} in ${text}`);
+    if (stem === 'GPU-Z9-TYO') {
+      // Inspect the new fund order and its actual refusal, not stale examples
+      // or unrelated rows that happen to share the same symbol or MsgType.
+      for (const [type, dir, distinctive] of [
+        ['D', 'IN', ['49=FUNDX', '56=DESK', '115=FUNDX', '40=2']],
+        ['8', 'OUT', ['49=DESK', '56=FUNDX', '150=8', '39=8', `58=${text}`]],
+      ]) {
+        const message = broker.locator(`#messages tr[data-side="client"][data-direction="${dir}"][data-type="${type}"][data-cl-ord-id="${id}"]`);
+        await message.getByRole('button').click();
+        const pane = broker.getByRole('complementary', {name: 'Selected FIX message'});
+        await pane.scrollIntoViewIfNeeded();
+        await pause(750); // leave it selected across the next state refresh
+        assert.equal(await message.getByRole('button').getAttribute('aria-pressed'), 'true');
+        const fields = await pane.locator('.pair').allTextContents();
+        for (const field of [`35=${type}`, `11=${id}`, `55=${symbol}`, ...distinctive]) {
+          assert.ok(fields.includes(field), `selected ${dir} 35=${type}: missing ${field}`);
+        }
+        assert.equal(await pane.locator('pre').textContent(), `${fields.join('|')}|`);
+        await assertInspectorLayout(page);
+      }
+    }
     console.log(`${id}  ${symbol} × ${qty} @ ${px}  ${expected} ${text}`);
     await row.scrollIntoViewIfNeeded();
     await pause(1500);

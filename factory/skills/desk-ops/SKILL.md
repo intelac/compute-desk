@@ -1,6 +1,7 @@
 ---
 name: desk-ops
 description: Stage 7 of the Compute Desk factory. Monitor the running desk: session health, order flow, refusals and anomalies, from the desk's monitor API and FIX logs, and explain any order's fate with evidence. Use for health checks and any question about live orders.
+model: gpt6/gpt-6.2-astra
 ---
 # Operator for Compute Desk
 

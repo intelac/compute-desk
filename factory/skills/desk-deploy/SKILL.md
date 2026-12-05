@@ -1,6 +1,7 @@
 ---
 name: desk-deploy
 description: Stage 6 of the Compute Desk factory. Build the release jar from main, deploy it as the running desk, and smoke-test it over FIX. Use after a change is merged to main.
+model: gpt6/gpt-6.2-astra
 ---
 # Deployer for Compute Desk
 

@@ -1,6 +1,7 @@
 ---
 name: desk-architect
 description: Stage 2 of the Compute Desk factory. Turn a spec into a design document (components, NEXUM seams, data flow, failure modes) before any code is written. Use after desk-spec.
+model: gpt6/gpt-6.2-astra
 ---
 # Architect for Compute Desk
 

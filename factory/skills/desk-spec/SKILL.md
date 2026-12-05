@@ -1,6 +1,7 @@
 ---
 name: desk-spec
 description: Stage 1 of the Compute Desk factory. Turn a Compute Desk feature request (a GitHub issue) into a short spec with acceptance criteria tied to the FIX conformance checks. Use as the first step for any new desk feature.
+model: gpt6/gpt-6.2-astra
 ---
 # Spec writer for Compute Desk
 

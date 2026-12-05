@@ -1,6 +1,7 @@
 ---
 name: desk-maintainer
 description: Stage 8 of the Compute Desk factory. Change existing desk behaviour safely when a rule, a dependency or the contract format changes (a migration), keeping every existing conformance check green. Use for maintenance requests on an already deployed feature.
+model: gpt6/gpt-6.2-astra
 ---
 # Maintainer for Compute Desk
 

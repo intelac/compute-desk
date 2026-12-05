@@ -1,6 +1,7 @@
 ---
 name: desk-coder
 description: Stage 3 of the Compute Desk factory. Implement one Compute Desk feature in Java from its spec in docs/specs, with unit tests, until mvn test passes. Use after desk-spec.
+model: gpt6/gpt-6.2-astra
 ---
 # Coder for Compute Desk
 

@@ -5,7 +5,6 @@ import io.nexum.core.Plugin;
 import io.nexum.core.Scope;
 import io.nexum.message.FixMessage;
 import io.nexum.message.FixTags;
-import io.nexum.transport.Transport;
 import io.nexum.transport.TransportEvents;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +14,6 @@ import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +34,7 @@ final class ContractGatePluginTest {
         assertEquals(List.of("transport"), plugin.inject());
 
         List<Plugin> plugins = DeskMain.plugins();
-        assertEquals(1, plugins.size());
+        assertEquals(List.of("contract-gate", "notional-limit"), plugins.stream().map(Plugin::name).toList());
         assertTrue(plugins.getFirst() instanceof ContractGatePlugin);
     }
 
@@ -141,7 +139,7 @@ final class ContractGatePluginTest {
                 "unknown GPU model Z9 (contract GPU-Z9-TYO-2027Q1; supported models: H100, H200, B200, B300, MI300X)",
                 result.rejectReason());
         assertEquals(1, harness.transport.sent.size());
-        Sent sent = harness.transport.sent.getFirst();
+        RecordingTransport.Sent sent = harness.transport.sent.getFirst();
         assertEquals("DESK->FUNDX", sent.sessionId());
         assertEquals("8", sent.message().msgType());
         assertEquals("CL-Z9", sent.message().get(FixTags.CL_ORD_ID));
@@ -171,58 +169,6 @@ final class ContractGatePluginTest {
             ctx.register("transport", transport);
             new ContractGatePlugin(new ContractValidator(FIXED_Q4_2026)).apply(ctx);
             return new GateHarness(ctx, transport);
-        }
-    }
-
-    private record Sent(String sessionId, FixMessage message) {}
-
-    private static final class RecordingTransport implements Transport {
-        private final java.util.ArrayList<Sent> sent = new java.util.ArrayList<>();
-
-        @Override
-        public boolean send(String sessionId, FixMessage message) {
-            sent.add(new Sent(sessionId, message));
-            return true;
-        }
-
-        @Override
-        public Set<String> sessions() {
-            return Set.of("DESK->FUNDX");
-        }
-
-        @Override
-        public boolean isLoggedOn(String sessionId) {
-            return true;
-        }
-
-        @Override
-        public SessionStatus status(String sessionId) {
-            return new SessionStatus(sessionId, true, 1, 1, "FIX.4.4");
-        }
-
-        @Override
-        public boolean logon(String sessionId) {
-            return true;
-        }
-
-        @Override
-        public boolean logout(String sessionId, String reason) {
-            return true;
-        }
-
-        @Override
-        public boolean disconnect(String sessionId, String reason) {
-            return true;
-        }
-
-        @Override
-        public boolean reset(String sessionId) {
-            return true;
-        }
-
-        @Override
-        public boolean resequence(String sessionId, Integer nextSender, Integer nextTarget) {
-            return true;
         }
     }
 }

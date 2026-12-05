@@ -22,7 +22,8 @@ public final class DeskMain {
 
     /** The desk's plugins. Each feature the factory builds is added here. */
     static List<Plugin> plugins() {
-        return List.of(new ContractGatePlugin());
+        // Validate the contract (including quantity and price) before checking its notional.
+        return List.of(new ContractGatePlugin(), new NotionalLimitPlugin());
     }
 
     public static void main(String[] args) throws Exception {

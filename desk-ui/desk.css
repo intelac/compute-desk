@@ -1,0 +1,34 @@
+:root { color-scheme: dark; font: 19px/1.35 system-ui, sans-serif; background: #08131b; color: #eff7fc; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1600px; padding: 1.4rem 2.5vw; margin: auto; }
+header, section { margin-bottom: 1.1rem; }
+.eyebrow, summary, label, th, .hint, small { color: #b8d1df; }
+.eyebrow { text-transform: uppercase; letter-spacing: .1em; margin: 0; font-size: .85rem; }
+h1 { margin: .1rem 0; font-size: 2.25rem; }
+h2 { font-size: 1.45rem; margin: 0 0 .45rem; }
+#sessions { font-weight: 650; margin: 0; }
+#warning { color: #ffd68a; margin: .25rem 0; }
+section { background: #10232f; border: 1px solid #314b5b; border-radius: .55rem; padding: 1rem; }
+form { display: grid; grid-template-columns: minmax(17rem, 3fr) 1fr 1fr 1.4fr auto; gap: .65rem; align-items: end; }
+label { font-weight: 600; }
+input, select, button { width: 100%; font: inherit; border-radius: .3rem; padding: .45rem; border: 1px solid #658494; }
+input, select { background: #081822; color: white; display: block; margin-top: .25rem; }
+button { background: #a3e4fc; color: #092335; cursor: pointer; font-weight: 700; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #fcd36f; outline-offset: 2px; }
+p, .hint { margin: .4rem 0; }
+#receipt { overflow-wrap: anywhere; }
+summary { cursor: pointer; }
+ul { columns: 3; padding-left: 1.5rem; max-height: none; }
+.scroller { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+th, td { border-top: 1px solid #3a5261; padding: .55rem .45rem; vertical-align: top; }
+th { font-size: .9rem; }
+small { display: block; font: .78rem/1.25 ui-monospace, monospace; max-width: 12rem; overflow-wrap: anywhere; }
+.symbol, .reason { overflow-wrap: anywhere; }
+.status { color: #ffd68a; }
+[data-state="FILLED"] { color: #79f3af; }
+[data-state="REJECTED"] { color: #ff9897; }
+.reason { font-size: .95rem; white-space: pre-wrap; }
+@media(max-width: 950px) { form { grid-template-columns: repeat(2, minmax(0, 1fr)); } form label:first-child { grid-column: 1/-1; } ul { columns: 1; } }

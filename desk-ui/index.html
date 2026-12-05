@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute Desk · GPU forwards</title><link rel="stylesheet" href="/desk.css"><script src="/desk.js" defer></script></head>
+<body><main>
+<header><p class="eyebrow">Compute Desk &nbsp;/&nbsp; Simulated GPUX venue</p><h1>GPU-hour forwards</h1>
+<p id="sessions" role="status">FUNDX · unknown &nbsp; / &nbsp; GPUX · unknown</p><p id="warning"></p></header>
+<section><h2>FUNDX order ticket</h2>
+<form id="ticket" autocomplete="off">
+<label>Contract<input name="symbol" list="contracts" maxlength="160" placeholder="Type or select a contract" required></label>
+<datalist id="contracts"></datalist>
+<label>Side<select name="side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+<label>GPU-hours<input name="quantity" type="number" step="any" value="800" required></label>
+<label>USD / GPU-hour<input name="price" type="number" step="any" value="2.15" required></label>
+<button id="submit" disabled>Send limit order</button></form>
+<p id="receipt" role="status">One ticket sends one simulated FIX order.</p>
+<details><summary id="catalog-title">Listed contracts</summary><ul id="catalog"></ul></details></section>
+<section><h2>Fund blotter</h2><p class="hint">Newest order first · amounts in USD · status from fund-side FIX traffic</p>
+<div class="scroller"><table><thead><tr><th>Local time / fund ClOrdID</th><th>Contract</th><th>GPU-hours</th><th>Limit</th><th>Notional</th><th>Outcome / desk reason</th></tr></thead><tbody id="orders"></tbody></table></div>
+<p id="empty">No fund orders observed.</p></section>
+</main></body></html>
